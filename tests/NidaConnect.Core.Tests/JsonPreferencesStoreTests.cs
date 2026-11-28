@@ -39,17 +39,26 @@ public sealed class JsonPreferencesStoreTests : IDisposable
         };
         var day = new PrayerDay(T.Day().Times, new HijriDate(12, 6, 1448, "Lailat-ul-Miraj"));
 
+        var endpoints = new NidaConnect.Core.HomeAssistant.HaEndpoints("http://192.168.0.200:8123", null, "https://abc.ui.nabu.casa", "Thuis");
         var store = new JsonPreferencesStore(FilePath)
         {
             Settings = settings,
             Standalone = standalone,
             LastStandaloneDay = day,
+            ServerAddress = "http://192.168.0.200:8123",
+            Endpoints = endpoints,
+            LastNidaDay = day,
+            LastNidaPreAdhan = T.PreAdhan(first: 20, disabled: Prayer.Isha),
         };
         var reopened = new JsonPreferencesStore(FilePath);
 
         Assert.Equal(settings, reopened.Settings);
         Assert.Equal(standalone, reopened.Standalone);
         Assert.Equal(day, reopened.LastStandaloneDay);
+        Assert.Equal("http://192.168.0.200:8123", reopened.ServerAddress);
+        Assert.Equal(endpoints, reopened.Endpoints);
+        Assert.Equal(day, reopened.LastNidaDay);
+        Assert.Equal(T.PreAdhan(first: 20, disabled: Prayer.Isha), reopened.LastNidaPreAdhan);
         Assert.Contains("\"precise\"", File.ReadAllText(FilePath), StringComparison.Ordinal);
     }
 

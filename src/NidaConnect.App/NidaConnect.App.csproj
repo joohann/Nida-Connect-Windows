@@ -33,6 +33,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="H.NotifyIcon.WinUI" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NidaConnect.Core\NidaConnect.Core.csproj" />
@@ -41,5 +42,6 @@
   <ItemGroup>
     <Content Include="$(NidaConfigPath)" Link="config.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(NidaStringsDir)\*.json" Link="Strings\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\login-callback.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

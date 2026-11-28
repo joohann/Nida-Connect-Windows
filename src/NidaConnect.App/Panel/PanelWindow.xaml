@@ -13,6 +13,9 @@
     <TextBlock x:Name="Hijri" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
     <TextBlock x:Name="Status" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-    <Button x:Name="QuitButton" Click="OnQuit" HorizontalAlignment="Right" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="HomeAssistantButton" Click="OnHomeAssistant" />
+      <Button x:Name="QuitButton" Click="OnQuit" />
+    </StackPanel>
   </StackPanel>
 </Window>

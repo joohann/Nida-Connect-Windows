@@ -15,7 +15,10 @@ Early skeleton (0.1.0). What works today:
   pre-adhan phases, countdown formats, gold label at the adhan, prayer curtain timing, notification
   and sound planning, playback modes;
 - the language files in 10 languages, with English as the source;
-- prayer times without Home Assistant: Aladhan's times for the PC's location (Windows location) or a
+- Home Assistant: the app finds Home Assistant on the network, signs in through Home Assistant's own
+  login page in the browser (or with a long-lived access token, stored encrypted for your Windows account)
+  and follows Nida's prayer sensors and pre-adhan settings live, reconnecting by itself;
+- prayer times without Home Assistant, or until Nida answers: Aladhan's times for the PC's location (Windows location) or a
   fixed place, fetched once per day and kept for offline starts;
 - a WinUI 3 app that shows the countdown in a floating label above the clock, ticking on whole seconds
   with a blinking colon, orange and red at the pre-adhans and gold at the adhan;
@@ -35,7 +38,7 @@ Until the settings window exists, a fixed place can be set by hand in
 }
 ```
 
-Planned next: Home Assistant connection and sign-in, notifications, sounds with media pause, the curtain, settings and setup, then updates
+Planned next: own times when far from home, notifications, sounds with media pause, the curtain, settings and setup, then updates
 via WinSparkle.
 
 ## Requirements

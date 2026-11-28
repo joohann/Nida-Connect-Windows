@@ -1,6 +1,5 @@
 using NidaConnect.Core.Domain;
 using NidaConnect.Core.Standalone;
-using NidaConnect.Core.State;
 
 namespace NidaConnect.Core.Tests;
 
@@ -157,12 +156,4 @@ public class StandaloneDayServiceTests
         }
     }
 
-    private sealed class MemoryPreferences : IPreferencesStore
-    {
-        public AppSettings Settings { get; set; } = new();
-
-        public StandaloneSettings Standalone { get; set; } = new();
-
-        public PrayerDay? LastStandaloneDay { get; set; }
-    }
 }

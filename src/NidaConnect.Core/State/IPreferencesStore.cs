@@ -1,4 +1,5 @@
 using NidaConnect.Core.Domain;
+using NidaConnect.Core.HomeAssistant;
 
 namespace NidaConnect.Core.State;
 
@@ -11,4 +12,15 @@ public interface IPreferencesStore
 
     /// <summary>The last prayer day fetched without Home Assistant.</summary>
     PrayerDay? LastStandaloneDay { get; set; }
+
+    /// <summary>The Home Assistant address chosen at sign-in.</summary>
+    string? ServerAddress { get; set; }
+
+    /// <summary>Home Assistant's internal, external and Nabu Casa addresses, as last reported.</summary>
+    HaEndpoints? Endpoints { get; set; }
+
+    /// <summary>The last complete prayer day from Nida, for offline starts.</summary>
+    PrayerDay? LastNidaDay { get; set; }
+
+    PreAdhanSettings? LastNidaPreAdhan { get; set; }
 }

@@ -1,4 +1,5 @@
 using NidaConnect.Core.Domain;
+using NidaConnect.Core.HomeAssistant;
 
 namespace NidaConnect.Infrastructure.Preferences;
 
@@ -10,6 +11,14 @@ internal sealed class PreferencesFile
     public StandaloneSettings? Standalone { get; set; }
 
     public StoredPrayerDay? LastStandaloneDay { get; set; }
+
+    public string? ServerAddress { get; set; }
+
+    public HaEndpoints? Endpoints { get; set; }
+
+    public StoredPrayerDay? LastNidaDay { get; set; }
+
+    public StoredPreAdhan? LastNidaPreAdhan { get; set; }
 }
 
 /// <summary>A prayer day on disk: times by Nida's prayer id, as ISO 8601 with offset.</summary>
@@ -37,4 +46,26 @@ internal sealed class StoredPrayerDay
         }
         return new PrayerDay(times, Hijri);
     }
+}
+
+/// <summary>Pre-adhan settings on disk.</summary>
+internal sealed class StoredPreAdhan
+{
+    public int FirstMinutes { get; set; }
+
+    public bool SecondEnabled { get; set; }
+
+    public int SecondMinutes { get; set; }
+
+    public List<Prayer> DisabledPrayers { get; set; } = [];
+
+    public static StoredPreAdhan From(PreAdhanSettings s) => new()
+    {
+        FirstMinutes = s.FirstMinutes,
+        SecondEnabled = s.SecondEnabled,
+        SecondMinutes = s.SecondMinutes,
+        DisabledPrayers = [.. s.DisabledPrayers.Order()],
+    };
+
+    public PreAdhanSettings ToSettings() => new(FirstMinutes, SecondEnabled, SecondMinutes, DisabledPrayers);
 }

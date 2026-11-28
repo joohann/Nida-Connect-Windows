@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="NidaConnect.App.HomeAssistant.ConnectWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel x:Name="Root" Width="420" Padding="24,20" Spacing="12">
+    <TextBlock x:Name="Heading" Style="{StaticResource SubtitleTextBlockStyle}" />
+    <InfoBar x:Name="StatusBar" IsClosable="False" IsOpen="False" />
+    <StackPanel x:Name="Form" Spacing="12">
+    <TextBlock x:Name="FoundHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+    <StackPanel x:Name="Found" Spacing="4" />
+    <TextBlock x:Name="Searching" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    <HyperlinkButton x:Name="ManualLink" Click="OnManual" Padding="0" />
+    <TextBox x:Name="Address" TextChanged="OnAddressChanged" />
+    <Button x:Name="LoginButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Click="OnLogin" />
+    <HyperlinkButton x:Name="TokenToggle" Click="OnTokenToggle" Padding="0" />
+    <StackPanel x:Name="TokenPanel" Spacing="8" Visibility="Collapsed">
+      <PasswordBox x:Name="Token" />
+      <TextBlock x:Name="TokenHelp" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Button x:Name="TokenButton" Click="OnSaveToken" />
+    </StackPanel>
+    </StackPanel>
+    <TextBlock x:Name="Message" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="ChangeButton" Click="OnChange" />
+      <Button x:Name="ForgetButton" Click="OnForget" />
+      <Button x:Name="DoneButton" Click="OnDone" />
+    </StackPanel>
+  </StackPanel>
+</Window>

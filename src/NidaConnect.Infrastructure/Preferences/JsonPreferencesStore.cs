@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NidaConnect.Core.Domain;
+using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.State;
 
 namespace NidaConnect.Infrastructure.Preferences;
@@ -44,6 +45,30 @@ public sealed class JsonPreferencesStore : IPreferencesStore
     {
         get => _file.LastStandaloneDay?.ToDay();
         set => Save(() => _file.LastStandaloneDay = value is null ? null : StoredPrayerDay.From(value));
+    }
+
+    public string? ServerAddress
+    {
+        get => _file.ServerAddress;
+        set => Save(() => _file.ServerAddress = value);
+    }
+
+    public HaEndpoints? Endpoints
+    {
+        get => _file.Endpoints;
+        set => Save(() => _file.Endpoints = value);
+    }
+
+    public PrayerDay? LastNidaDay
+    {
+        get => _file.LastNidaDay?.ToDay();
+        set => Save(() => _file.LastNidaDay = value is null ? null : StoredPrayerDay.From(value));
+    }
+
+    public PreAdhanSettings? LastNidaPreAdhan
+    {
+        get => _file.LastNidaPreAdhan?.ToSettings();
+        set => Save(() => _file.LastNidaPreAdhan = value is null ? null : StoredPreAdhan.From(value));
     }
 
     private static PreferencesFile Read(string path)
