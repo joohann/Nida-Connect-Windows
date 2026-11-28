@@ -14,6 +14,9 @@ public sealed record AppConfig(
 {
     /// <summary>Updates need a repository and a signing key; without them the app never trusts a feed.</summary>
     public bool UpdatesEnabled => !string.IsNullOrEmpty(Repository) && !string.IsNullOrEmpty(Update.PublicKey);
+
+    /// <summary>The appcast address, with {repository} filled in.</summary>
+    public string FeedUrl => Update.FeedUrl.Replace("{repository}", Repository, StringComparison.Ordinal);
 }
 
 public sealed record HomeAssistantConfig(string IntegrationDomain, double ReconnectSeconds, double MaxReconnectSeconds, int LoginPort);
@@ -23,4 +26,4 @@ public sealed record AwayConfig(double DistanceKm, Uri AladhanUrl);
 
 public sealed record StandaloneConfig(Uri SoundLibraryUrl);
 
-public sealed record UpdateConfig(string FeedUrl, string DownloadUrl, string ReleaseNotesUrl, string PublicKey, int CheckSeconds);
+public sealed record UpdateConfig(string FeedUrl, string DownloadUrl, string ReleaseNotesUrl, string PublicKey, string KeyAccount, int CheckSeconds);

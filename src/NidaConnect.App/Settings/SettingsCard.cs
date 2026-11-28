@@ -15,7 +15,18 @@ internal static class SettingsCard
     };
 
     /// <param name="glyph">A Segoe Fluent Icons glyph.</param>
-    public static Border Create(string glyph, string title, string? description, FrameworkElement? control, out TextBlock descriptionBlock)
+    public static Border Create(string glyph, string title, string? description, FrameworkElement? control, out TextBlock descriptionBlock) =>
+        Create(glyph, title, description, control, below: null, out descriptionBlock);
+
+    public static Border Create(string glyph, string title, string? description, FrameworkElement? control) =>
+        Create(glyph, title, description, control, below: null, out _);
+
+    /// <summary>A card with its control under the title instead of on the right, for controls that need the width.</summary>
+    public static Border Below(string glyph, string title, FrameworkElement control) =>
+        Create(glyph, title, null, null, control, out _);
+
+    private static Border Create(string glyph, string title, string? description, FrameworkElement? control, FrameworkElement? below,
+        out TextBlock descriptionBlock)
     {
         var grid = new Grid { ColumnSpacing = 16 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -34,6 +45,10 @@ internal static class SettingsCard
             Visibility = string.IsNullOrEmpty(description) ? Visibility.Collapsed : Visibility.Visible,
         };
         texts.Children.Add(descriptionBlock);
+        if (below is not null)
+        {
+            texts.Children.Add(below);
+        }
         Grid.SetColumn(texts, 1);
         grid.Children.Add(texts);
         if (control is not null)
@@ -54,8 +69,17 @@ internal static class SettingsCard
         };
     }
 
-    public static Border Create(string glyph, string title, string? description, FrameworkElement? control) =>
-        Create(glyph, title, description, control, out _);
+    /// <summary>Several controls side by side, all centred on one line so they align.</summary>
+    public static StackPanel Row(params FrameworkElement[] controls)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var control in controls)
+        {
+            control.VerticalAlignment = VerticalAlignment.Center;
+            row.Children.Add(control);
+        }
+        return row;
+    }
 
     public static ToggleSwitch Switch(bool on, Action<bool> changed)
     {

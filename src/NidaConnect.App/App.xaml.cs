@@ -13,6 +13,7 @@ using NidaConnect.App.Setup;
 using NidaConnect.App.Sounds;
 using NidaConnect.App.Time;
 using NidaConnect.App.Tray;
+using NidaConnect.App.Updates;
 using NidaConnect.Core.Configuration;
 using NidaConnect.Core.Curtain;
 using NidaConnect.Core.HomeAssistant;
@@ -42,6 +43,7 @@ public partial class App : Application
     private PanelWindow? _panel;
     private TrayIconView? _tray;
     private WindowsNotifier? _notifier;
+    private WinSparkleUpdater? _updater;
     private WindowsSoundPlayer? _player;
     private DispatcherQueueTimer? _testTimer;
     private HomeAssistantClient? _homeAssistantClient;
@@ -109,11 +111,15 @@ public partial class App : Application
         _panel = new PanelWindow(config, localizer);
         var panel = new PanelController(panelPresenter, coordinator, signal, status, sounds, localizer, clock, _panel);
         _panel.StopRequested += () => sounds.Stop(StopReason.StopButton, clock.Now);
+        _panel.RefreshRequested += panel.Refresh;
         _tray = new TrayIconView(config.AppName, panel.Toggle);
         var curtain = new CurtainPresenter(new CurtainController(), coordinator, localizer, timeFormatter, dispatcher, log);
         void PreviewCurtain() => curtain.Preview(prayerClock.Upcoming(coordinator.Day, coordinator.PreAdhan, clock.Now)?.Prayer ?? Core.Domain.Prayer.Dhuhr, clock.Now);
-        var notificationIcon = Path.Combine(dataFolder, "notification-icon.png");
-        MoonIcon.SavePng(notificationIcon, System.Drawing.Color.FromArgb(0x3A, 0x2A, 0x05), System.Drawing.Color.FromArgb(0xF8, 0xCB, 0x5B));
+        var notificationIcon = WindowIcon.Picture;
+        _updater = new WinSparkleUpdater(config, localizer.Culture.Name, dispatcher, log);
+        _updater.Start(preferences.Settings.CheckForUpdates);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => _updater?.Dispose();
+        var updater = _updater;
         var startup = new StartupRegistration(config.AppName, Environment.ProcessPath ?? Path.Combine(root, config.ExecutableName + ".exe"));
         void ShowSetup()
         {
@@ -131,7 +137,7 @@ public partial class App : Application
             if (_settingsWindow is null)
             {
                 _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, signal,
-                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain, ShowSetup);
+                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain, ShowSetup, updater.SetAutomatic, updater.CheckNow);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }
             _settingsWindow.ShowCentered();

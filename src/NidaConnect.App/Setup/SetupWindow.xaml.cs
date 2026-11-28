@@ -29,6 +29,7 @@ public sealed partial class SetupWindow : Window
         Welcome,
         Source,
         Connect,
+        PreAdhan,
         Alerts,
         Sound,
         Done,
@@ -71,6 +72,7 @@ public sealed partial class SetupWindow : Window
         _openHomeAssistant = openHomeAssistant;
         _iconPath = iconPath;
         InitializeComponent();
+        WindowIcon.Apply(this);
         Title = l.T("setup.windowTitle", config.AppName);
         Root.FlowDirection = l.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         BackButton.Content = l.T("setup.back");
@@ -102,10 +104,13 @@ public sealed partial class SetupWindow : Window
 
     private bool UsesHomeAssistant => _preferences.Settings.Source == PrayerSource.HomeAssistant;
 
-    /// <summary>The steps for the chosen source: the sound step is for Home Assistant's sounds.</summary>
+    /// <summary>
+    /// The steps for the chosen source: the sound step is for Home Assistant's sounds; without Home Assistant
+    /// the pre-adhan minutes are set here, since there is no Nida to take them from.
+    /// </summary>
     private Step[] Steps => UsesHomeAssistant
         ? [Step.Welcome, Step.Source, Step.Connect, Step.Alerts, Step.Sound, Step.Done]
-        : [Step.Welcome, Step.Source, Step.Connect, Step.Alerts, Step.Done];
+        : [Step.Welcome, Step.Source, Step.Connect, Step.PreAdhan, Step.Alerts, Step.Done];
 
     private void Show()
     {
@@ -137,6 +142,13 @@ public sealed partial class SetupWindow : Window
                 Heading(_l.T("setup.place.title"), _l.T("setup.away.body"));
                 _connectStatus = Caption(_status.Current());
                 Page.Children.Add(_connectStatus);
+                break;
+            case Step.PreAdhan:
+                Heading(_l.T("setup.preAdhan.title"), _l.T("setup.preAdhan.body"));
+                foreach (var card in PreAdhanCards.Build(_l, _preferences))
+                {
+                    Page.Children.Add(card);
+                }
                 break;
             case Step.Alerts:
                 Heading(_l.T("setup.alerts.title"), _l.T("setup.alerts.body"));
@@ -174,7 +186,7 @@ public sealed partial class SetupWindow : Window
         var steps = Steps;
         var index = Array.IndexOf(steps, _step);
         BackButton.Visibility = index > 0 ? Visibility.Visible : Visibility.Collapsed;
-        LaterButton.Visibility = _step is Step.Connect or Step.Alerts or Step.Sound ? Visibility.Visible : Visibility.Collapsed;
+        LaterButton.Visibility = _step is Step.Connect or Step.PreAdhan or Step.Alerts or Step.Sound ? Visibility.Visible : Visibility.Collapsed;
         NextButton.Content = _l.T(_step switch { Step.Welcome => "setup.start", Step.Done => "setup.finish", _ => "setup.next" });
         Dots.Children.Clear();
         for (var i = 0; i < steps.Length; i++)

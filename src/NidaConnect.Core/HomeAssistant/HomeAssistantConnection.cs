@@ -139,6 +139,19 @@ public sealed class HomeAssistantConnection
     /// <summary>Re-reads Nida's settings, which change without a state event.</summary>
     public void RefreshSettings() => _source.RefreshSettings();
 
+    /// <summary>Re-reads Nida's settings when connected; otherwise tries to connect again at once.</summary>
+    public void Refresh()
+    {
+        if (State == ConnectionState.Connected)
+        {
+            RefreshSettings();
+        }
+        else
+        {
+            ConnectIfConfigured();
+        }
+    }
+
     private void Use(ServerAddress server, HaCredential credential, (string Token, DateTimeOffset Expires)? seed)
     {
         if (server != Server && !Endpoints.Routes(server).Contains(Server ?? server))

@@ -39,7 +39,8 @@ public sealed partial class SettingsWindow : Window
 
     internal SettingsWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, PrayerSignalTracker signal,
-        IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain, Action runSetup)
+        IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain, Action runSetup,
+        Action<bool> automaticUpdates, Action checkForUpdates)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(l);
@@ -48,6 +49,7 @@ public sealed partial class SettingsWindow : Window
         _homeAssistant = homeAssistant;
         _l = l;
         InitializeComponent();
+        WindowIcon.Apply(this);
         Title = l.T("settings.title");
         Sections.FlowDirection = l.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop();
@@ -69,17 +71,14 @@ public sealed partial class SettingsWindow : Window
         minutes.SelectionChanged += (_, _) => Update(x => x with { PrayerSignalMinutes = AppSettings.PrayerSignalChoices[minutes.SelectedIndex] });
         var preview = new Button { Content = l.T("action.test") };
         preview.Click += (_, _) => signal.Preview(clock.Now, TimeSpan.FromSeconds(10));
-        var signalControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        signalControls.Children.Add(minutes);
-        signalControls.Children.Add(preview);
-        signalControls.Children.Add(SettingsCard.Switch(s.PrayerSignal, on => Update(x => x with { PrayerSignal = on })));
+        var signalControls = SettingsCard.Row(minutes, preview,
+            SettingsCard.Switch(s.PrayerSignal, on => Update(x => x with { PrayerSignal = on })));
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.prayerSignal"), l.T("alert.signal.body"), signalControls));
 
         var curtainTest = new Button { Content = l.T("action.test") };
         curtainTest.Click += (_, _) => previewCurtain();
-        var curtainControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        curtainControls.Children.Add(curtainTest);
-        curtainControls.Children.Add(SettingsCard.Switch(s.PrayerCurtain, on => Update(x => x with { PrayerCurtain = on })));
+        var curtainControls = SettingsCard.Row(curtainTest,
+            SettingsCard.Switch(s.PrayerCurtain, on => Update(x => x with { PrayerCurtain = on })));
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.prayerCurtain"), l.T("settings.prayerCurtainHelp"), curtainControls));
 
         // Sound and notifications
@@ -107,9 +106,7 @@ public sealed partial class SettingsWindow : Window
         var test = new Button { Content = l.T("action.test") };
         test.Click += (_, _) => _ = sounds.PlayAsync(new PlannedSound(Prayer.Asr, SoundKind.PreAdhan,
             homeAssistant.Audio.File(SoundCategory.PreAdhanJingle), homeAssistant.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
-        var playbackControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        playbackControls.Children.Add(test);
-        playbackControls.Children.Add(mode);
+        var playbackControls = SettingsCard.Row(test, mode);
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.playback"), null, playbackControls, out _playbackHelp));
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.pauseMedia"), l.T("settings.pauseMediaHelp"),
             SettingsCard.Switch(s.PauseMedia, on => Update(x => x with { PauseMedia = on }))));
@@ -140,6 +137,11 @@ public sealed partial class SettingsWindow : Window
         _standalone.Children.Add(SettingsCard.Create("", l.T("settings.method"), null, method));
         _standalone.Children.Add(SettingsCard.Create("", l.T("settings.location"),
             preferences.Standalone.ManualPlace?.Name ?? l.T("place.automatic"), null));
+        // Without Home Assistant there is no Nida to take the pre-adhan from: it is set here.
+        foreach (var card in PreAdhanCards.Build(l, preferences, Refresh))
+        {
+            _standalone.Children.Add(card);
+        }
         Sections.Children.Add(_standalone);
 
         // Home Assistant
@@ -153,9 +155,21 @@ public sealed partial class SettingsWindow : Window
         Sections.Children.Add(SettingsCard.Header(l.T("settings.general")));
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.launchAtLogin"), null,
             SettingsCard.Switch(startup.IsEnabled, startup.Set)));
+        var checkNow = new Button { Content = l.T("action.checkNow"), IsEnabled = config.UpdatesEnabled };
+        checkNow.Click += (_, _) => checkForUpdates();
+        var updateControls = SettingsCard.Row(checkNow, SettingsCard.Switch(s.CheckForUpdates, on =>
+        {
+            Update(x => x with { CheckForUpdates = on });
+            automaticUpdates(on);
+        }));
+        Sections.Children.Add(SettingsCard.Create("\uE895", l.T("settings.checkForUpdates"), null, updateControls));
         var setup = new Button { Content = l.T("action.open") };
         setup.Click += (_, _) => runSetup();
         Sections.Children.Add(SettingsCard.Create("\uE82F", l.T("settings.runSetup"), null, setup));
+        // Quitting lives in the settings, as on the Mac; the panel stays for the prayers.
+        var quit = new Button { Content = l.T("action.quit", config.AppName) };
+        quit.Click += (_, _) => Application.Current.Exit();
+        Sections.Children.Add(SettingsCard.Create("\uE7E8", l.T("action.quit", config.AppName), null, quit));
         Sections.Children.Add(new TextBlock
         {
             Text = $"{config.AppName} · {l.T("settings.version", config.Version)}",
@@ -187,9 +201,12 @@ public sealed partial class SettingsWindow : Window
     {
         var preAdhan = _state.PreAdhan;
         var settings = _preferences.Settings;
-        Set(_colorHelp, _l.T("settings.colorPreAdhanHelp", preAdhan.FirstMinutes, preAdhan.SecondMinutes));
-        Set(_notifyPre1, preAdhan.FirstMinutes > 0 ? _l.T("settings.minutes", preAdhan.FirstMinutes) : _l.T("settings.offInNida"));
-        Set(_notifyPre2, preAdhan.SecondEnabled ? _l.T("settings.minutes", preAdhan.SecondMinutes) : _l.T("settings.offInNida"));
+        var standalone = settings.Source == PrayerSource.Standalone;
+        var off = _l.T(standalone ? "state.off" : "settings.offInNida");
+        Set(_colorHelp, _l.T(standalone ? "settings.colorPreAdhanHelpStandalone" : "settings.colorPreAdhanHelp",
+            preAdhan.FirstMinutes, preAdhan.SecondMinutes));
+        Set(_notifyPre1, preAdhan.FirstMinutes > 0 ? _l.T("settings.minutes", preAdhan.FirstMinutes) : off);
+        Set(_notifyPre2, preAdhan.SecondEnabled ? _l.T("settings.minutes", preAdhan.SecondMinutes) : off);
         Set(_playbackHelp, _l.T($"playback.{Id(settings.Playback)}.body"));
         Set(_sourceHelp, _l.T(settings.Source == PrayerSource.Standalone ? "source.standalone.body" : "source.homeAssistant.body"));
         Set(_homeAssistantStatus, _homeAssistant.IsConfigured && _status is not null

@@ -49,6 +49,27 @@ public sealed class PrayerCoordinator(
 
     public ConnectionState Connection => homeAssistant.State;
 
+    /// <summary>How the Home Assistant connection runs: home, external or Nabu Casa; null when not connected.</summary>
+    public Sounds.RouteKind? Route => UsesHomeAssistant ? homeAssistant.RouteKind : null;
+
+    /// <summary>
+    /// The refresh button: with Home Assistant, re-reads Nida's settings, or reconnects when the connection is down;
+    /// without it, fetches today's times again.
+    /// </summary>
+    public void Refresh(DateTimeOffset now)
+    {
+        if (UsesHomeAssistant)
+        {
+            homeAssistant.Refresh();
+            _ = Guard(() => away.RefreshAsync(now));
+        }
+        else
+        {
+            standalone.Forget();
+            _ = RefreshAsync(now);
+        }
+    }
+
     public void OnSecond(DateTimeOffset now)
     {
         if (UsesHomeAssistant && (_lastSettings is not { } settingsAt || now - settingsAt >= SettingsEvery))

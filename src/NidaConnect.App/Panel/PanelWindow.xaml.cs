@@ -34,8 +34,8 @@ public sealed partial class PanelWindow : Window, IPanelView
         ArgumentNullException.ThrowIfNull(l);
         InitializeComponent();
         Title = config.AppName;
-        QuitButton.Content = l.T("action.quit", config.AppName);
-        SettingsButton.Content = l.T("action.settings");
+        ToolTipService.SetToolTip(RefreshButton, l.T("action.refresh"));
+        ToolTipService.SetToolTip(SettingsButton, l.T("action.settings"));
         StopButton.Content = l.T("action.stop");
         Root.FlowDirection = l.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SystemBackdrop = new DesktopAcrylicBackdrop();
@@ -58,11 +58,13 @@ public sealed partial class PanelWindow : Window, IPanelView
 
     bool IPanelView.JustClosed => DateTimeOffset.Now - _closedAt < ReopenGuard;
 
-    void IPanelView.Open(PanelState state, string status)
+    void IPanelView.Open(PanelState state, PanelFooter footer)
     {
-        Render(state, status);
+        Render(state, footer);
         FitAndPlace();
         Activate();
+        // Once laid out in the window, the text has its real height: fit again so no empty band stays below.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FitAndPlace);
         // Opened from the tray, Windows lets the app take the focus; ask for it, so a click elsewhere closes the panel.
         NativeMethods.SetForegroundWindow(_hwnd);
         _openedAt = DateTimeOffset.Now;
@@ -87,20 +89,30 @@ public sealed partial class PanelWindow : Window, IPanelView
         }
     }
 
-    public void Render(PanelState state, string status)
+    void IPanelView.Render(PanelState state, PanelFooter footer) => Render(state, footer);
+
+    private void Render(PanelState state, PanelFooter footer)
     {
         ArgumentNullException.ThrowIfNull(state);
         Heading.Text = state.Title;
-        Countdown.Text = state.Countdown;
-        Countdown.Visibility = Show(state.Countdown.Length > 0);
-        Progress.Value = state.Progress ?? 0;
-        Progress.Visibility = Show(state.Progress is not null);
-        Note.Text = state.Note ?? string.Empty;
-        Note.Visibility = Show(state.Note is not null);
         Hijri.Text = state.Hijri ?? string.Empty;
         Hijri.Visibility = Show(state.Hijri is not null);
-        Status.Text = status;
+        Countdown.Text = state.Countdown;
+        Countdown.Visibility = Show(state.Countdown.Length > 0);
+        Note.Text = state.Note ?? string.Empty;
+        Note.Visibility = Show(state.Note is not null);
+        var done = Math.Clamp(state.Progress ?? 0, 0, 1);
+        ProgressDone.Width = new GridLength(done, GridUnitType.Star);
+        ProgressLeft.Width = new GridLength(1 - done, GridUnitType.Star);
+        Progress.Visibility = Show(state.Progress is not null);
         RenderRows(state.Rows);
+
+        StateIcon.Glyph = footer.Healthy ? "\uE930" : "\uE7BA";
+        StateIcon.Foreground = (Brush)Application.Current.Resources[footer.Healthy ? "SystemFillColorSuccessBrush" : "SystemFillColorCautionBrush"];
+        Status.Text = footer.Status;
+        RoutePanel.Visibility = Show(footer.Route is not null);
+        Route.Text = footer.Route ?? string.Empty;
+        RouteIcon.Glyph = footer.RouteGlyph ?? string.Empty;
     }
 
     private void RenderRows(IReadOnlyList<PanelRow> rows)
@@ -110,11 +122,11 @@ public sealed partial class PanelWindow : Window, IPanelView
         {
             var brush = (Brush)Application.Current.Resources[row.IsPast && !row.IsNext ? "TextFillColorSecondaryBrush" : "TextFillColorPrimaryBrush"];
             var weight = row.IsNext ? FontWeights.SemiBold : FontWeights.Normal;
-            var line = new Grid { ColumnSpacing = 12 };
+            var line = new Grid { ColumnSpacing = 12, Padding = new Thickness(0, 5, 0, 5) };
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var name = new TextBlock { Text = row.Name, Foreground = brush, FontWeight = weight };
-            var time = new TextBlock { Text = row.Time, Foreground = brush, FontWeight = weight };
+            var name = new TextBlock { Text = row.Name, Foreground = brush, FontWeight = weight, FontSize = 16 };
+            var time = new TextBlock { Text = row.Time, Foreground = brush, FontWeight = weight, FontSize = 16 };
             Grid.SetColumn(time, 1);
             line.Children.Add(name);
             line.Children.Add(time);
@@ -128,13 +140,19 @@ public sealed partial class PanelWindow : Window, IPanelView
     private void FitAndPlace()
     {
         var scale = NativeMethods.GetDpiForWindow(_hwnd) / 96.0;
+        // Measure the panel itself, not the window it sits in, so there is no empty band at the bottom.
         Root.Measure(new Size(Root.Width, double.PositiveInfinity));
-        var width = (int)Math.Ceiling(Root.DesiredSize.Width * scale);
-        var height = (int)Math.Ceiling(Root.DesiredSize.Height * scale);
+        var width = (int)Math.Ceiling(Root.Width * scale);
+        // After layout the panel's own height (it sits at the top of the window); before that, its measured height.
+        var contentHeight = Root.ActualHeight > 0 ? Root.ActualHeight : Root.DesiredSize.Height;
+        var height = (int)Math.Ceiling(contentHeight * scale);
         var margin = (int)Math.Round(Margin * scale);
         var work = DisplayArea.Primary.WorkArea;
-        // Size the area inside the frame, so the content keeps its padding on every side.
+        // Windows keeps an invisible frame on the sides of this borderless window but not above or below it:
+        // size the width by the client area and the height by the outer size, so no empty band stays below.
         AppWindow.ResizeClient(new SizeInt32(width, height));
+        var frame = AppWindow.Size.Width - AppWindow.ClientSize.Width;
+        AppWindow.Resize(new SizeInt32(width + frame, height + 2));
         var size = AppWindow.Size;
         AppWindow.Move(new PointInt32(work.X + work.Width - size.Width - margin, work.Y + work.Height - size.Height - margin));
     }
@@ -162,5 +180,8 @@ public sealed partial class PanelWindow : Window, IPanelView
         _closedAt = DateTimeOffset.Now;
     }
 
-    private void OnQuit(object sender, RoutedEventArgs e) => Application.Current.Exit();
+    /// <summary>The refresh button was clicked.</summary>
+    public event Action? RefreshRequested;
+
+    private void OnRefresh(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke();
 }

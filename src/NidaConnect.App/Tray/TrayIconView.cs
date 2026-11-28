@@ -7,7 +7,7 @@ using DrawingColor = System.Drawing.Color;
 namespace NidaConnect.App.Tray;
 
 /// <summary>
-/// The moon in the notification area, in the label's colours: the taskbar's own colour, orange, red, or gold
+/// Nida's mosque in the notification area, in the label's colours: the taskbar's own colour, orange, red, or gold
 /// at the adhan. A tray icon cannot show text, so the countdown is in its tooltip. A click opens the panel.
 /// </summary>
 internal sealed class TrayIconView : ILabelView, IDisposable
@@ -64,7 +64,7 @@ internal sealed class TrayIconView : ILabelView, IDisposable
     {
         _tone = tone;
         var previous = _image;
-        _image = MoonIcon.Create(Ink(tone), tone == LabelTone.Gold ? Convert(LabelPalette.Gold) : null);
+        _image = TrayLogoIcon.Create(Ink(tone), tone == LabelTone.Gold ? Convert(LabelPalette.Gold) : null);
         _icon.UpdateIcon(_image);
         previous?.Dispose();
     }

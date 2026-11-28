@@ -4,7 +4,7 @@
   "appId": "nl.majikan.nidaconnect",
   "version": "0.1.0",
   "minimumWindows": "10.0.22000.0",
-  "repository": "",
+  "repository": "joohann/Nida-Connect-Windows",
   "homeAssistant": {
     "integrationDomain": "nida",
     "reconnectSeconds": 5,
@@ -20,9 +20,12 @@
   },
   "update": {
     "feedUrl": "https://raw.githubusercontent.com/{repository}/main/appcast.xml",
-    "downloadUrl": "https://github.com/{repository}/releases/download/v{version}/{executableName}-{version}-{arch}.zip",
+    "downloadUrl": "https://github.com/{repository}/releases/download/v{version}/{executableName}-{version}-setup-{arch}.exe",
     "releaseNotesUrl": "https://github.com/{repository}/releases/tag/v{version}",
-    "publicKey": "",
-    "checkSeconds": 86400
+    "publicKey": "NdEerpZ5zdigBDLTH4peo+Hx0WuLjZ3XY42JCVzBET4=",
+    "keyAccount": "nl.majikan.nidaconnect.windows",
+    "checkSeconds": 86400,
+    "sparkleVersion": "2.10.1",
+    "sparkleSha256": "1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27"
   }
 }

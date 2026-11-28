@@ -1,4 +1,6 @@
+using NidaConnect.App.Panel;
 using NidaConnect.Core.HomeAssistant;
+using NidaConnect.Core.Sounds;
 using NidaConnect.Core.Localization;
 using NidaConnect.Core.Standalone;
 using NidaConnect.Core.State;
@@ -12,6 +14,20 @@ internal sealed class StatusText(PrayerCoordinator state, IPreferencesStore pref
         : state.Away is { } away && state.Connection == ConnectionState.Connected
             ? l.T("location.timesFor", l.T("location.away", l.T("location.here"), (int)Math.Round(away.DistanceKm)))
             : Connection(state.Connection);
+
+    /// <summary>The panel's bottom line: the state with a check or a warning, and the route Home Assistant is reached on.</summary>
+    public PanelFooter Footer()
+    {
+        var healthy = state.UsesHomeAssistant ? state.Connection == ConnectionState.Connected : state.Status == StandaloneStatus.Ready;
+        var (route, glyph) = state.Route switch
+        {
+            RouteKind.NabuCasa => (l.T("route.nabuCasa"), "\uE753"),
+            RouteKind.External => (l.T("route.external"), "\uE774"),
+            RouteKind.Home => (l.T("route.home"), "\uE80F"),
+            _ => ((string?)null, (string?)null),
+        };
+        return new PanelFooter(Current(), healthy, route, glyph);
+    }
 
     public string Connection(ConnectionState connection) => connection switch
     {

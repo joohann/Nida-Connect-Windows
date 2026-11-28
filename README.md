@@ -1,6 +1,6 @@
 # Nida Connect for Windows
 
-A Windows 11 tray app that shows the next Islamic prayer as a crescent next to the taskbar clock, in the
+A Windows 11 tray app that shows the next Islamic prayer as Nida's mosque next to the taskbar clock, in the
 colours of the countdown, with the countdown in its tooltip and panel. Prayer times come from the [Nida](https://nida.majikan.nl) integration in Home Assistant,
 or, without Home Assistant, from the Aladhan API.
 
@@ -22,11 +22,11 @@ Early skeleton (0.1.0). What works today:
   method; pre-adhan settings stay Nida's;
 - prayer times without Home Assistant, or until Nida answers: Aladhan's times for the PC's location (Windows location) or a
   fixed place, fetched once per day and kept for offline starts;
-- a crescent in the notification area, ticking with the system clock: the taskbar's colour, orange and red
+- Nida's mosque in the notification area (the macOS menu bar logo), ticking with the system clock: the taskbar's colour, orange and red
   at the pre-adhans and a gold tile at the adhan, with the prayer and countdown in its tooltip. This is the
   macOS app's "Icon only" style: Windows 11 offers apps no room for text in the taskbar;
 - Windows notifications at the first and second pre-adhan and at the adhan, with the app's name and the
-  gold moon; a click opens the panel. Start the app with `--test-notification` to see a sample;
+  Nida app icon; a click opens the panel. Start the app with `--test-notification` to see a sample;
 - sounds: Nida's pre-adhan jingle and adhan from Home Assistant (`/local/nida/sounds/`), kept locally and
   played at Nida's volumes when the playback mode says so (by default only away from home, where Home
   Assistant cannot be heard). Other media pauses through the Windows media controls and resumes after.
@@ -35,10 +35,10 @@ Early skeleton (0.1.0). What works today:
   until Ctrl + Alt + Esc is held for 2 seconds or 20 minutes have passed. `--test-curtain` shows it for 15 s;
 - a first-start setup like the macOS app: welcome, source, connecting, alerts, sound and done (with opening
   at sign-in); run it again from the settings, or start the app with `--setup`;
-- a settings window in the Windows 11 style, grouped like the macOS settings: moon colour and gold
+- a settings window in the Windows 11 style, grouped like the macOS settings: icon colour and gold
   label, notifications, playback mode with a test, pausing music, prayer-time source and calculation
   method, Home Assistant, and opening at sign-in;
-- a panel, opened by clicking the crescent, with the next prayer and its countdown,
+- a panel, opened by clicking the mosque, with the next prayer and its countdown,
   today's five times, the hijri date and where the times come from.
 
 Until the settings window exists, a fixed place can be set by hand in
@@ -53,7 +53,7 @@ Until the settings window exists, a fixed place can be set by hand in
 }
 ```
 
-Planned next: choosing a fixed place, sounds from the Nida library without Home Assistant, then updates
+Planned next: choosing a fixed place, sounds from the Nida library without Home Assistant, code signing
 via WinSparkle.
 
 ## Requirements
@@ -80,9 +80,25 @@ On an ARM PC add `-p:Platform=ARM64` to the build and run commands.
 Windows asks for your location on the first start. If it does not, turn on Settings, Privacy and
 security, Location, "Let desktop apps access your location".
 
-Windows puts new tray icons behind the ^ arrow. To keep the crescent next to the clock, drag it onto the
+Windows puts new tray icons behind the ^ arrow. To keep the mosque next to the clock, drag it onto the
 taskbar, or turn it on under Settings, Personalization, Taskbar, Other system tray icons.
 Quit from the panel.
+
+## Release
+
+Releases are built from a Mac with a Parallels Windows VM, like the macOS app's own scripts:
+
+```sh
+NIDA_VM="<Parallels VM name>" scripts/release.sh
+```
+
+The script mirrors the repository into the VM, publishes the app self-contained for x64 and ARM64, builds a
+per-user installer for each with [Inno Setup](https://jrsoftware.org/isinfo.php) (no administrator rights
+needed), signs both with the EdDSA update key from the macOS Keychain (account `update.keyAccount`) and writes
+`appcast.xml`. Publish the GitHub release with both installers first, then push `appcast.xml`. The app checks
+for updates with [WinSparkle](https://winsparkle.org). `--no-appcast` builds the installers only.
+
+The installers are not code-signed yet, so Windows SmartScreen warns once.
 
 ## Build on macOS or Linux
 
@@ -98,6 +114,8 @@ dotnet test tests/NidaConnect.Core.Tests
 | --- | --- |
 | `config.json` | Central config: product name, executable name, version, URLs. Read by MSBuild and the app. |
 | `Strings/<lang>.json` | One flat file per language. `en.json` is the source; missing or empty keys fall back to English. |
+| `scripts/release.sh` | Builds the installers in the VM, signs them and writes the appcast. |
+| `installer/NidaConnect.iss` | The Inno Setup installer for one architecture. |
 | `scripts/i18n.ps1` | Reports missing keys, creates an empty language file, or adds missing keys empty. |
 | `src/NidaConnect.Core` | Platform-free logic: value objects, prayer clock, label presenter, planners, localizer, config. |
 | `src/NidaConnect.Infrastructure` | Platform-free I/O: Aladhan client, JSON preferences store. |

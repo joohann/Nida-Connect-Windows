@@ -30,14 +30,17 @@ internal sealed class PanelController(
         // Opening the panel stops a playing sound and ends the gold label, as on the Mac.
         sounds.Stop(StopReason.Panel, now);
         signal.Dismiss(state.Day, state.Settings, now);
-        view.Open(presenter.Present(state.Day, state.PreAdhan, now), status.Current());
+        view.Open(presenter.Present(state.Day, state.PreAdhan, now), status.Footer());
     }
+
+    /// <summary>The refresh button in the panel.</summary>
+    public void Refresh() => state.Refresh(clock.Now);
 
     public void OnSecond(DateTimeOffset now)
     {
         if (view.IsOpen)
         {
-            view.Render(presenter.Present(state.Day, state.PreAdhan, now), status.Current());
+            view.Render(presenter.Present(state.Day, state.PreAdhan, now), status.Footer());
             view.ShowPlaying(sounds.Playing is { } sound
                 ? l.T(sound.Kind == SoundKind.Adhan ? "playing.adhan" : "playing.preAdhan", l.T(sound.Prayer.LocalizationKey()))
                 : null);

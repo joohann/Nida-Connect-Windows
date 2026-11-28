@@ -9,6 +9,7 @@
     <AssemblyName>$(NidaExecutableName)</AssemblyName>
     <AssemblyTitle>$(NidaAppName)</AssemblyTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
@@ -33,6 +34,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="H.NotifyIcon.WinUI" />
+    <PackageReference Include="WinSparkle" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
   <ItemGroup>
@@ -43,5 +45,8 @@
     <Content Include="$(NidaConfigPath)" Link="config.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(NidaStringsDir)\*.json" Link="Strings\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\login-callback.html" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon-256.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\TrayLogo.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

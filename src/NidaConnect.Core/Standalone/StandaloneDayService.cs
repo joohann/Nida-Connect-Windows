@@ -44,6 +44,13 @@ public sealed class StandaloneDayService
 
     public StandaloneStatus Status { get; private set; }
 
+    /// <summary>Forgets what was fetched, so the next refresh asks Aladhan again.</summary>
+    public void Forget()
+    {
+        _fetchedFor = null;
+        _lastFailure = null;
+    }
+
     /// <summary>Fetches when needed. Safe to call often; it returns at once while a fetch is running.</summary>
     public async Task RefreshAsync(DateTimeOffset now, CancellationToken cancellationToken = default)
     {

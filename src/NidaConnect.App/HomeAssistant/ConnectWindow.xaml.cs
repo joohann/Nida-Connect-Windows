@@ -42,6 +42,7 @@ public sealed partial class ConnectWindow : Window
         _l = l;
         _status = status;
         InitializeComponent();
+        WindowIcon.Apply(this);
         Title = l.T("settings.homeAssistant");
         Heading.Text = l.T("settings.homeAssistant");
         FoundHeader.Text = l.T("settings.discovered");
