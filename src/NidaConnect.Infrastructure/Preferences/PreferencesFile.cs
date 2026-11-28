@@ -19,6 +19,8 @@ internal sealed class PreferencesFile
     public StoredPrayerDay? LastNidaDay { get; set; }
 
     public StoredPreAdhan? LastNidaPreAdhan { get; set; }
+
+    public bool SetupDone { get; set; }
 }
 
 /// <summary>A prayer day on disk: times by Nida's prayer id, as ISO 8601 with offset.</summary>

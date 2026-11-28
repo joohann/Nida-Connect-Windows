@@ -9,6 +9,7 @@ using NidaConnect.App.Location;
 using NidaConnect.App.Notifications;
 using NidaConnect.App.Panel;
 using NidaConnect.App.Settings;
+using NidaConnect.App.Setup;
 using NidaConnect.App.Sounds;
 using NidaConnect.App.Time;
 using NidaConnect.App.Tray;
@@ -46,6 +47,7 @@ public partial class App : Application
     private HomeAssistantClient? _homeAssistantClient;
     private ConnectWindow? _connectWindow;
     private SettingsWindow? _settingsWindow;
+    private SetupWindow? _setupWindow;
     private DnssdServerDiscovery? _discovery;
     private SecondTicker? _ticker;
     private FileLog? _log;
@@ -110,20 +112,31 @@ public partial class App : Application
         _tray = new TrayIconView(config.AppName, panel.Toggle);
         var curtain = new CurtainPresenter(new CurtainController(), coordinator, localizer, timeFormatter, dispatcher, log);
         void PreviewCurtain() => curtain.Preview(prayerClock.Upcoming(coordinator.Day, coordinator.PreAdhan, clock.Now)?.Prayer ?? Core.Domain.Prayer.Dhuhr, clock.Now);
+        var notificationIcon = Path.Combine(dataFolder, "notification-icon.png");
+        MoonIcon.SavePng(notificationIcon, System.Drawing.Color.FromArgb(0x3A, 0x2A, 0x05), System.Drawing.Color.FromArgb(0xF8, 0xCB, 0x5B));
         var startup = new StartupRegistration(config.AppName, Environment.ProcessPath ?? Path.Combine(root, config.ExecutableName + ".exe"));
+        void ShowSetup()
+        {
+            if (_setupWindow is null)
+            {
+                _setupWindow = new SetupWindow(config, localizer, preferences, coordinator, homeAssistant, status, prayerClock,
+                    timeFormatter, clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), notificationIcon);
+                _setupWindow.Closed += (_, _) => _setupWindow = null;
+            }
+            _setupWindow.ShowCentered();
+        }
+
         _panel.SettingsRequested += () =>
         {
             if (_settingsWindow is null)
             {
                 _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, signal,
-                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain);
+                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain, ShowSetup);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }
             _settingsWindow.ShowCentered();
         };
 
-        var notificationIcon = Path.Combine(dataFolder, "notification-icon.png");
-        MoonIcon.SavePng(notificationIcon, System.Drawing.Color.FromArgb(0x3A, 0x2A, 0x05), System.Drawing.Color.FromArgb(0xF8, 0xCB, 0x5B));
         _notifier = new WindowsNotifier(config.AppName, notificationIcon, localizer.T("action.stop"), dispatcher, panel.Toggle,
             () => sounds.Stop(StopReason.Notification, clock.Now), log);
         _notifier.Start();
@@ -159,9 +172,14 @@ public partial class App : Application
 
         _ticker.Start();
         homeAssistant.Start();
-        if (!homeAssistant.IsConfigured)
+        // Someone already signed in (from a version without setup) does not need it; it stays in the settings.
+        if (homeAssistant.IsConfigured && !preferences.SetupDone)
         {
-            ShowConnectWindow(homeAssistant, localizer, status);
+            preferences.SetupDone = true;
+        }
+        if (!preferences.SetupDone || Environment.GetCommandLineArgs().Contains("--setup"))
+        {
+            ShowSetup();
         }
     }
 

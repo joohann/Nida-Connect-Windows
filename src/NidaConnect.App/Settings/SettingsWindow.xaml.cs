@@ -39,7 +39,7 @@ public sealed partial class SettingsWindow : Window
 
     internal SettingsWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, PrayerSignalTracker signal,
-        IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain)
+        IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain, Action runSetup)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(l);
@@ -153,6 +153,9 @@ public sealed partial class SettingsWindow : Window
         Sections.Children.Add(SettingsCard.Header(l.T("settings.general")));
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.launchAtLogin"), null,
             SettingsCard.Switch(startup.IsEnabled, startup.Set)));
+        var setup = new Button { Content = l.T("action.open") };
+        setup.Click += (_, _) => runSetup();
+        Sections.Children.Add(SettingsCard.Create("\uE82F", l.T("settings.runSetup"), null, setup));
         Sections.Children.Add(new TextBlock
         {
             Text = $"{config.AppName} · {l.T("settings.version", config.Version)}",

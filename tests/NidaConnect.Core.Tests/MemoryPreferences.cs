@@ -19,4 +19,6 @@ internal sealed class MemoryPreferences : IPreferencesStore
     public PrayerDay? LastNidaDay { get; set; }
 
     public PreAdhanSettings? LastNidaPreAdhan { get; set; }
+
+    public bool SetupDone { get; set; }
 }

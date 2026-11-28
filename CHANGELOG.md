@@ -35,6 +35,10 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   off), with home detected through discovery. Other media pauses through the Windows media controls and
   resumes after. The panel shows what plays with a Stop button, opening it stops the sound, and the
   notifications have a Stop button. `--test-sound` plays the jingle after 10 seconds.
+- First-start setup like the macOS app (without the menu bar style step): welcome, prayer-time source, signing in
+  to Home Assistant or the place, alerts, playback mode and done with opening at sign-in. Shown once; someone
+  already signed in skips it. "Run setup again" in the settings; `--setup` opens it.
+- Welcome and done texts describe the moon next to the clock, in all languages.
 - Prayer curtain: at the adhan a dark curtain with the prayer covers every screen (the taskbar stays), opened by
   holding Ctrl + Alt + Esc for 2 seconds or by itself after 20 minutes. Switch and test in the settings;
   `--test-curtain` shows it for 15 seconds. A preview also works while the curtain is off, as on the Mac.

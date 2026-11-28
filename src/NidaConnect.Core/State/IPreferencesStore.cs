@@ -23,4 +23,7 @@ public interface IPreferencesStore
     PrayerDay? LastNidaDay { get; set; }
 
     PreAdhanSettings? LastNidaPreAdhan { get; set; }
+
+    /// <summary>True once the first-start setup was finished or closed.</summary>
+    bool SetupDone { get; set; }
 }

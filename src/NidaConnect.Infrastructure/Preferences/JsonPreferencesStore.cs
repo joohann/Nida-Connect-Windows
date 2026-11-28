@@ -71,6 +71,12 @@ public sealed class JsonPreferencesStore : IPreferencesStore
         set => Save(() => _file.LastNidaPreAdhan = value is null ? null : StoredPreAdhan.From(value));
     }
 
+    public bool SetupDone
+    {
+        get => _file.SetupDone;
+        set => Save(() => _file.SetupDone = value);
+    }
+
     private static PreferencesFile Read(string path)
     {
         try
