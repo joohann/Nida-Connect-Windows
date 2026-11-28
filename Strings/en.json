@@ -8,6 +8,7 @@
   "action.forget": "Forget",
   "action.loginWithHA": "Sign in with Home Assistant",
   "action.open": "Open",
+  "action.openLocationSettings": "Open location settings",
   "action.quit": "Quit {0}",
   "action.refresh": "Refresh",
   "action.retry": "Try again",
@@ -215,6 +216,7 @@
   "setup.next": "Next",
   "setup.place.body": "The times are calculated for this place with the method you choose. Nida uses Muslim World League by default.",
   "setup.place.title": "Your place",
+  "setup.place.today": "Today",
   "setup.preAdhan.body": "Without Home Assistant you set them here: for the notifications and the colour of the icon. You can change them later in the settings.",
   "setup.preAdhan.title": "Reminders before the adhan",
   "setup.sound.body": "The sounds come from the Nida library and also play offline.",
@@ -260,6 +262,7 @@
   "style.time": "Prayer time",
   "style.time.body": "The time of the next prayer, such as 15:42.",
   "style.time.short": "Time",
+  "times.fetching": "Fetching the times…",
   "times.unavailable": "Prayer times cannot be fetched right now. Trying again…",
   "update.available": "Version {0} available"
 }

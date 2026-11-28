@@ -8,6 +8,7 @@
   "action.forget": "Vergessen",
   "action.loginWithHA": "Mit Home Assistant anmelden",
   "action.open": "Öffnen",
+  "action.openLocationSettings": "Standorteinstellungen öffnen",
   "action.quit": "{0} beenden",
   "action.refresh": "Aktualisieren",
   "action.retry": "Erneut versuchen",
@@ -215,6 +216,7 @@
   "setup.next": "Weiter",
   "setup.place.body": "Die Zeiten werden für diesen Ort mit der gewählten Methode berechnet. Nida nutzt standardmäßig die Muslim World League.",
   "setup.place.title": "Dein Ort",
+  "setup.place.today": "Heute",
   "setup.preAdhan.body": "Ohne Home Assistant stellst du sie hier ein: für die Benachrichtigungen und die Farbe des Symbols. Du kannst sie später in den Einstellungen ändern.",
   "setup.preAdhan.title": "Erinnerungen vor dem Adhan",
   "setup.sound.body": "Die Klänge kommen aus der Nida-Bibliothek und spielen auch offline.",
@@ -260,6 +262,7 @@
   "style.time": "Gebetszeit",
   "style.time.body": "Die Uhrzeit des nächsten Gebets, etwa 15:42.",
   "style.time.short": "Uhrzeit",
+  "times.fetching": "Zeiten werden abgerufen…",
   "times.unavailable": "Die Gebetszeiten können gerade nicht abgerufen werden. Neuer Versuch…",
   "update.available": "Version {0} verfügbar"
 }

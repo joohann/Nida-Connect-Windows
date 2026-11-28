@@ -8,16 +8,35 @@ using NidaConnect.Core.State;
 namespace NidaConnect.App.Settings;
 
 /// <summary>
-/// The pre-adhan settings for running without Home Assistant, where Nida does not provide them: the first
-/// reminder, the second, and per prayer. Shared by the settings and the setup, like on the Mac.
+/// The settings for running without Home Assistant, where Nida does not provide them: the calculation method and
+/// the pre-adhan (first, second and per prayer). Shared by the settings and the setup, like on the Mac.
 /// </summary>
-internal static class PreAdhanCards
+internal static class StandaloneCards
 {
     /// <summary>The minutes to pick from; 0 switches the reminder off.</summary>
     private static readonly int[] Choices = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 
+    /// <param name="changed">Called after the method changed, so the caller can fetch the times again.</param>
+    public static Border Method(ILocalizer l, IPreferencesStore preferences, Action changed)
+    {
+        ArgumentNullException.ThrowIfNull(l);
+        ArgumentNullException.ThrowIfNull(preferences);
+        var method = new ComboBox { MaxWidth = 280 };
+        foreach (var id in CalculationMethods.Ids)
+        {
+            method.Items.Add(l.T(CalculationMethods.Key(id)));
+        }
+        method.SelectedIndex = Math.Max(0, CalculationMethods.Ids.ToList().IndexOf(preferences.Standalone.Method));
+        method.SelectionChanged += (_, _) =>
+        {
+            preferences.Standalone = preferences.Standalone with { Method = CalculationMethods.Ids[method.SelectedIndex] };
+            changed();
+        };
+        return SettingsCard.Create("\uE8EF", l.T("settings.method"), null, method);
+    }
+
     /// <param name="changed">Called after every change, so the caller can update texts that show the minutes.</param>
-    public static IEnumerable<FrameworkElement> Build(ILocalizer l, IPreferencesStore preferences, Action? changed = null)
+    public static IEnumerable<FrameworkElement> PreAdhan(ILocalizer l, IPreferencesStore preferences, Action? changed = null)
     {
         var s = preferences.Standalone;
         yield return SettingsCard.Create("", l.T("settings.preAdhan1"), null,

@@ -8,6 +8,7 @@
   "action.forget": "Oublier",
   "action.loginWithHA": "Se connecter avec Home Assistant",
   "action.open": "Ouvrir",
+  "action.openLocationSettings": "Ouvrir les paramètres de localisation",
   "action.quit": "Quitter {0}",
   "action.refresh": "Actualiser",
   "action.retry": "Réessayer",
@@ -215,6 +216,7 @@
   "setup.next": "Suivant",
   "setup.place.body": "Les heures sont calculées pour ce lieu avec la méthode choisie. Nida utilise par défaut la Muslim World League.",
   "setup.place.title": "Votre lieu",
+  "setup.place.today": "Aujourd’hui",
   "setup.preAdhan.body": "Sans Home Assistant, vous les réglez ici : pour les notifications et la couleur de l’icône. Vous pourrez les modifier plus tard dans les réglages.",
   "setup.preAdhan.title": "Rappels avant l’adhan",
   "setup.sound.body": "Les sons viennent de la bibliothèque Nida et se jouent aussi hors ligne.",
@@ -260,6 +262,7 @@
   "style.time": "Heure de prière",
   "style.time.body": "L'heure de la prochaine prière, par exemple 15:42.",
   "style.time.short": "Heure",
+  "times.fetching": "Récupération des horaires…",
   "times.unavailable": "Impossible de récupérer les horaires de prière pour le moment. Nouvel essai…",
   "update.available": "Version {0} disponible"
 }

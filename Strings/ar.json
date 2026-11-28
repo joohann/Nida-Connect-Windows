@@ -8,6 +8,7 @@
   "action.forget": "نسيان",
   "action.loginWithHA": "تسجيل الدخول عبر Home Assistant",
   "action.open": "فتح",
+  "action.openLocationSettings": "فتح إعدادات الموقع",
   "action.quit": "إنهاء {0}",
   "action.refresh": "تحديث",
   "action.retry": "إعادة المحاولة",
@@ -215,6 +216,7 @@
   "setup.next": "التالي",
   "setup.place.body": "تُحسب الأوقات لهذا المكان بالطريقة التي تختارها. يستخدم Nida افتراضيًا رابطة العالم الإسلامي.",
   "setup.place.title": "مكانك",
+  "setup.place.today": "اليوم",
   "setup.preAdhan.body": "بدون Home Assistant تضبطها هنا: للإشعارات ولون الأيقونة. يمكنك تغييرها لاحقًا في الإعدادات.",
   "setup.preAdhan.title": "تذكيرات قبل الأذان",
   "setup.sound.body": "الأصوات من مكتبة Nida وتعمل أيضًا دون اتصال.",
@@ -260,6 +262,7 @@
   "style.time": "وقت الصلاة",
   "style.time.body": "وقت الصلاة التالية، مثل 15:42.",
   "style.time.short": "الوقت",
+  "times.fetching": "جارٍ جلب المواقيت…",
   "times.unavailable": "تعذّر جلب مواقيت الصلاة الآن. جارٍ إعادة المحاولة…",
   "update.available": "الإصدار {0} متاح"
 }

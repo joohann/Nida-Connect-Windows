@@ -8,6 +8,7 @@
   "action.forget": "Vergeet",
   "action.loginWithHA": "Inloggen via Home Assistant",
   "action.open": "Open",
+  "action.openLocationSettings": "Locatie-instellingen openen",
   "action.quit": "Stop {0}",
   "action.refresh": "Vernieuwen",
   "action.retry": "Opnieuw",
@@ -215,6 +216,7 @@
   "setup.next": "Volgende",
   "setup.place.body": "De tijden worden berekend voor deze plaats met de methode die je kiest. Nida gebruikt standaard Muslim World League.",
   "setup.place.title": "Je plaats",
+  "setup.place.today": "Vandaag",
   "setup.preAdhan.body": "Zonder Home Assistant stel je ze hier in: voor de meldingen en de kleur van het icoon. Je kunt ze later wijzigen in de instellingen.",
   "setup.preAdhan.title": "Herinneringen voor de adhan",
   "setup.sound.body": "De geluiden komen uit de Nida-bibliotheek en spelen ook offline.",
@@ -260,6 +262,7 @@
   "style.time": "Gebedstijd",
   "style.time.body": "Het tijdstip van het volgende gebed, zoals 15:42.",
   "style.time.short": "Tijd",
+  "times.fetching": "Tijden ophalen…",
   "times.unavailable": "De gebedstijden kunnen nu niet worden opgehaald. Opnieuw proberen…",
   "update.available": "Versie {0} beschikbaar"
 }

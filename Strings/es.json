@@ -8,6 +8,7 @@
   "action.forget": "Olvidar",
   "action.loginWithHA": "Iniciar sesión con Home Assistant",
   "action.open": "Abrir",
+  "action.openLocationSettings": "Abrir ajustes de ubicación",
   "action.quit": "Salir de {0}",
   "action.refresh": "Actualizar",
   "action.retry": "Reintentar",
@@ -215,6 +216,7 @@
   "setup.next": "Siguiente",
   "setup.place.body": "Los horarios se calculan para este lugar con el método que elijas. Nida usa por defecto la Muslim World League.",
   "setup.place.title": "Tu lugar",
+  "setup.place.today": "Hoy",
   "setup.preAdhan.body": "Sin Home Assistant los configuras aquí: para las notificaciones y el color del icono. Puedes cambiarlos más tarde en los ajustes.",
   "setup.preAdhan.title": "Recordatorios antes del adhan",
   "setup.sound.body": "Los sonidos vienen de la biblioteca de Nida y también suenan sin conexión.",
@@ -260,6 +262,7 @@
   "style.time": "Hora de oración",
   "style.time.body": "La hora de la próxima oración, como 15:42.",
   "style.time.short": "Hora",
+  "times.fetching": "Obteniendo los horarios…",
   "times.unavailable": "No se pueden obtener los horarios de oración ahora. Reintentando…",
   "update.available": "Versión {0} disponible"
 }

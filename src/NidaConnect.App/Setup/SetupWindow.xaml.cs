@@ -11,15 +11,17 @@ using NidaConnect.Core.Domain;
 using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Localization;
 using NidaConnect.Core.Prayers;
+using NidaConnect.Core.Standalone;
 using NidaConnect.Core.State;
 using NidaConnect.Core.Time;
 using Windows.Graphics;
+using Windows.System;
 
 namespace NidaConnect.App.Setup;
 
 /// <summary>
 /// The first-start setup, step by step like the macOS app: welcome, where the times come from, connecting (or the
-/// place), alerts, sound and done. The macOS menu bar style step is left out: on Windows only the moon shows.
+/// place), alerts, sound and done. The macOS menu bar style step is left out: on Windows only the icon shows.
 /// Closing it counts as finished; it can be run again from the settings.
 /// </summary>
 public sealed partial class SetupWindow : Window
@@ -52,6 +54,10 @@ public sealed partial class SetupWindow : Window
     private Step _step = Step.Welcome;
     private bool _launchAtLogin = true;
     private TextBlock? _connectStatus;
+    private Button? _openLocation;
+    private StackPanel? _times;
+    private PrayerDay? _shownDay;
+    private readonly DispatcherTimer _placeTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     internal SetupWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, PrayerClock prayerClock, TimeFormatter time, IClock clock,
@@ -84,8 +90,12 @@ public sealed partial class SetupWindow : Window
             presenter.IsMinimizable = false;
         }
         homeAssistant.Changed += RefreshConnect;
+        // The times and the location arrive in the background: follow them while the place step shows.
+        _placeTimer.Tick += (_, _) => RefreshPlace();
+        _placeTimer.Start();
         Closed += (_, _) =>
         {
+            _placeTimer.Stop();
             homeAssistant.Changed -= RefreshConnect;
             preferences.SetupDone = true;
         };
@@ -116,6 +126,9 @@ public sealed partial class SetupWindow : Window
     {
         Page.Children.Clear();
         _connectStatus = null;
+        _openLocation = null;
+        _times = null;
+        _shownDay = null;
         switch (_step)
         {
             case Step.Welcome:
@@ -139,13 +152,20 @@ public sealed partial class SetupWindow : Window
                 RefreshConnect();
                 break;
             case Step.Connect:
-                Heading(_l.T("setup.place.title"), _l.T("setup.away.body"));
-                _connectStatus = Caption(_status.Current());
-                Page.Children.Add(_connectStatus);
+                // Like the Mac: the place and the method, and here also today's times, so the choice shows at once.
+                Heading(_l.T("setup.place.title"), _l.T("setup.place.body"));
+                _openLocation = new Button { Content = _l.T("action.openLocationSettings") };
+                _openLocation.Click += async (_, _) => await Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+                Page.Children.Add(SettingsCard.Create("\uE707", _l.T("settings.location"), null, _openLocation, out var location));
+                _connectStatus = location;
+                Page.Children.Add(StandaloneCards.Method(_l, _preferences, () => _state.Refresh(_clock.Now)));
+                _times = new StackPanel { Spacing = 2, Margin = new Thickness(0, 6, 0, 0) };
+                Page.Children.Add(SettingsCard.Below("\uE823", _l.T("setup.place.today"), _times));
+                RefreshPlace();
                 break;
             case Step.PreAdhan:
                 Heading(_l.T("setup.preAdhan.title"), _l.T("setup.preAdhan.body"));
-                foreach (var card in PreAdhanCards.Build(_l, _preferences))
+                foreach (var card in StandaloneCards.PreAdhan(_l, _preferences))
                 {
                     Page.Children.Add(card);
                 }
@@ -207,6 +227,49 @@ public sealed partial class SetupWindow : Window
             _connectStatus.Text = _homeAssistant.IsConfigured
                 ? $"{_status.Connection(_homeAssistant.State)} · {_homeAssistant.Server?.Display}"
                 : _l.T("connection.notConfigured");
+        }
+    }
+
+    /// <summary>The place step without Home Assistant: whether the location is allowed, and today's times.</summary>
+    private void RefreshPlace()
+    {
+        if (_step != Step.Connect || UsesHomeAssistant || _connectStatus is null || _openLocation is null || _times is null)
+        {
+            return;
+        }
+        var status = _state.Status;
+        _connectStatus.Text = _status.Current();
+        _connectStatus.Visibility = Visibility.Visible;
+        _openLocation.Visibility = status is StandaloneStatus.LocationDenied or StandaloneStatus.NoLocation
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        var day = status == StandaloneStatus.Ready ? _state.Day : PrayerDay.Empty;
+        if (day.Equals(_shownDay))
+        {
+            return;
+        }
+        _shownDay = day;
+        _times.Children.Clear();
+        if (!day.IsComplete)
+        {
+            _times.Children.Add(new TextBlock
+            {
+                Text = _l.T("times.fetching"),
+                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            });
+            return;
+        }
+        foreach (var (prayer, time) in day.Ordered())
+        {
+            var line = new Grid();
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.Children.Add(new TextBlock { Text = _l.T(prayer.LocalizationKey()) });
+            var at = new TextBlock { Text = _time.ShortTime(time) };
+            Grid.SetColumn(at, 1);
+            line.Children.Add(at);
+            _times.Children.Add(line);
         }
     }
 

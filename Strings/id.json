@@ -8,6 +8,7 @@
   "action.forget": "Lupakan",
   "action.loginWithHA": "Masuk dengan Home Assistant",
   "action.open": "Buka",
+  "action.openLocationSettings": "Buka pengaturan lokasi",
   "action.quit": "Keluar dari {0}",
   "action.refresh": "Segarkan",
   "action.retry": "Coba lagi",
@@ -215,6 +216,7 @@
   "setup.next": "Lanjut",
   "setup.place.body": "Waktu dihitung untuk tempat ini dengan metode pilihanmu. Nida memakai Muslim World League secara bawaan.",
   "setup.place.title": "Tempatmu",
+  "setup.place.today": "Hari ini",
   "setup.preAdhan.body": "Tanpa Home Assistant, atur di sini: untuk notifikasi dan warna ikon. Anda bisa mengubahnya nanti di pengaturan.",
   "setup.preAdhan.title": "Pengingat sebelum azan",
   "setup.sound.body": "Suara berasal dari pustaka Nida dan juga diputar secara offline.",
@@ -260,6 +262,7 @@
   "style.time": "Waktu salat",
   "style.time.body": "Jam salat berikutnya, misalnya 15:42.",
   "style.time.short": "Jam",
+  "times.fetching": "Mengambil waktu…",
   "times.unavailable": "Jadwal salat tidak dapat diambil saat ini. Mencoba lagi…",
   "update.available": "Versi {0} tersedia"
 }

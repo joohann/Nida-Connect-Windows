@@ -8,6 +8,7 @@
   "action.forget": "Unut",
   "action.loginWithHA": "Home Assistant ile giriş yap",
   "action.open": "Aç",
+  "action.openLocationSettings": "Konum ayarlarını aç",
   "action.quit": "{0} uygulamasından çık",
   "action.refresh": "Yenile",
   "action.retry": "Tekrar dene",
@@ -215,6 +216,7 @@
   "setup.next": "İleri",
   "setup.place.body": "Vakitler seçtiğin yöntemle bu yer için hesaplanır. Nida varsayılan olarak Muslim World League kullanır.",
   "setup.place.title": "Yerin",
+  "setup.place.today": "Bugün",
   "setup.preAdhan.body": "Home Assistant olmadan bunları burada ayarlarsınız: bildirimler ve simge rengi için. Daha sonra ayarlardan değiştirebilirsiniz.",
   "setup.preAdhan.title": "Ezan öncesi hatırlatmalar",
   "setup.sound.body": "Sesler Nida kitaplığından gelir ve çevrimdışı da çalar.",
@@ -260,6 +262,7 @@
   "style.time": "Namaz vakti",
   "style.time.body": "Bir sonraki namazın saati, örneğin 15:42.",
   "style.time.short": "Saat",
+  "times.fetching": "Vakitler alınıyor…",
   "times.unavailable": "Namaz vakitleri şu anda alınamıyor. Yeniden deneniyor…",
   "update.available": "{0} sürümü mevcut"
 }

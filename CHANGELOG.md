@@ -46,6 +46,8 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - Welcome and done texts describe the Nida icon next to the clock, in all languages.
 - Without Home Assistant the pre-adhan is set in the app: first and second pre-adhan and per prayer, in the
   settings and in a setup step after the place.
+- The setup's place step follows the macOS app: the location with a link to the Windows location settings when
+  it is off, the calculation method, and today's five times, which update when the method changes.
 - Prayer curtain: at the adhan a dark curtain with the prayer covers every screen (the taskbar stays), opened by
   holding Ctrl + Alt + Esc for 2 seconds or by itself after 20 minutes. Switch and test in the settings;
   `--test-curtain` shows it for 15 seconds. A preview also works while the curtain is off, as on the Mac.

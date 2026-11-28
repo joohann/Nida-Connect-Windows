@@ -8,6 +8,7 @@
   "action.forget": "削除",
   "action.loginWithHA": "Home Assistantでサインイン",
   "action.open": "開く",
+  "action.openLocationSettings": "位置情報の設定を開く",
   "action.quit": "{0}を終了",
   "action.refresh": "更新",
   "action.retry": "再試行",
@@ -215,6 +216,7 @@
   "setup.next": "次へ",
   "setup.place.body": "選んだ方法でこの場所の時刻を計算します。Nida の標準は Muslim World League です。",
   "setup.place.title": "場所",
+  "setup.place.today": "今日",
   "setup.preAdhan.body": "Home Assistantがない場合はここで設定します。通知とアイコンの色に使われます。後で設定から変更できます。",
   "setup.preAdhan.title": "アザーン前のお知らせ",
   "setup.sound.body": "サウンドはNidaライブラリから取得し、オフラインでも再生できます。",
@@ -260,6 +262,7 @@
   "style.time": "礼拝時刻",
   "style.time.body": "次の礼拝の時刻（例：15:42）。",
   "style.time.short": "時刻",
+  "times.fetching": "時刻を取得中…",
   "times.unavailable": "現在、礼拝時刻を取得できません。再試行しています…",
   "update.available": "バージョン{0}が利用可能"
 }

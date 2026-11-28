@@ -126,19 +126,11 @@ public sealed partial class SettingsWindow : Window
         _sourceHelp = sourceHelp;
 
         _standalone = new StackPanel();
-        var method = new ComboBox { MaxWidth = 280 };
-        foreach (var id in CalculationMethods.Ids)
-        {
-            method.Items.Add(l.T(CalculationMethods.Key(id)));
-        }
-        method.SelectedIndex = Math.Max(0, CalculationMethods.Ids.ToList().IndexOf(preferences.Standalone.Method));
-        method.SelectionChanged += (_, _) =>
-            preferences.Standalone = preferences.Standalone with { Method = CalculationMethods.Ids[method.SelectedIndex] };
-        _standalone.Children.Add(SettingsCard.Create("", l.T("settings.method"), null, method));
+        _standalone.Children.Add(StandaloneCards.Method(l, preferences, () => state.Refresh(clock.Now)));
         _standalone.Children.Add(SettingsCard.Create("", l.T("settings.location"),
             preferences.Standalone.ManualPlace?.Name ?? l.T("place.automatic"), null));
         // Without Home Assistant there is no Nida to take the pre-adhan from: it is set here.
-        foreach (var card in PreAdhanCards.Build(l, preferences, Refresh))
+        foreach (var card in StandaloneCards.PreAdhan(l, preferences, Refresh))
         {
             _standalone.Children.Add(card);
         }
