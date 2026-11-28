@@ -1,0 +1,15 @@
+using NidaConnect.Core.Panel;
+
+namespace NidaConnect.App.Panel;
+
+internal interface IPanelView
+{
+    bool IsOpen { get; }
+
+    /// <summary>True for a moment after the panel closed itself, so the click that closed it does not reopen it.</summary>
+    bool JustClosed { get; }
+
+    void Open(PanelState state, string status);
+
+    void Render(PanelState state, string status);
+}

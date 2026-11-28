@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NidaConnect.Infrastructure</RootNamespace>
+    <AssemblyName>NidaConnect.Infrastructure</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NidaConnect.Core\NidaConnect.Core.csproj" />
+  </ItemGroup>
+</Project>

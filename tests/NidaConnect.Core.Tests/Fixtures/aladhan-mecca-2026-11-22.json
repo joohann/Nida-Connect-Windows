@@ -1,0 +1,95 @@
+{
+    "code": 200,
+    "status": "OK",
+    "data": {
+        "timings": {
+            "Fajr": "05:18",
+            "Sunrise": "06:36",
+            "Dhuhr": "12:07",
+            "Asr": "15:16",
+            "Sunset": "17:37",
+            "Maghrib": "17:37",
+            "Isha": "18:51",
+            "Imsak": "05:08",
+            "Midnight": "00:07",
+            "Firstthird": "21:57",
+            "Lastthird": "02:16"
+        },
+        "date": {
+            "readable": "22 Nov 2026",
+            "timestamp": "1795320000",
+            "hijri": {
+                "date": "12-06-1448",
+                "format": "DD-MM-YYYY",
+                "day": "12",
+                "weekday": {
+                    "en": "Al Ahad",
+                    "ar": "\u0627\u0644\u0627\u062d\u062f"
+                },
+                "month": {
+                    "number": 6,
+                    "en": "Jum\u0101d\u00e1 al-\u0101khirah",
+                    "ar": "\u062c\u064f\u0645\u0627\u062f\u0649 \u0627\u0644\u0622\u062e\u0631\u0629",
+                    "days": 29
+                },
+                "year": "1448",
+                "designation": {
+                    "abbreviated": "AH",
+                    "expanded": "Anno Hegirae"
+                },
+                "holidays": [],
+                "adjustedHolidays": [],
+                "method": "HJCoSA"
+            },
+            "gregorian": {
+                "date": "22-11-2026",
+                "format": "DD-MM-YYYY",
+                "day": "22",
+                "weekday": {
+                    "en": "Sunday"
+                },
+                "month": {
+                    "number": 11,
+                    "en": "November"
+                },
+                "year": "2026",
+                "designation": {
+                    "abbreviated": "AD",
+                    "expanded": "Anno Domini"
+                },
+                "lunarSighting": false
+            }
+        },
+        "meta": {
+            "latitude": 21.42,
+            "longitude": 39.83,
+            "timezone": "Asia/Riyadh",
+            "method": {
+                "id": 3,
+                "name": "Muslim World League",
+                "params": {
+                    "Fajr": 18,
+                    "Isha": 17
+                },
+                "location": {
+                    "latitude": 51.5194682,
+                    "longitude": -0.1360365
+                }
+            },
+            "latitudeAdjustmentMethod": "ANGLE_BASED",
+            "midnightMode": "STANDARD",
+            "school": "STANDARD",
+            "offset": {
+                "Imsak": 0,
+                "Fajr": 0,
+                "Sunrise": 0,
+                "Dhuhr": 0,
+                "Asr": 0,
+                "Maghrib": 0,
+                "Sunset": 0,
+                "Isha": 0,
+                "Midnight": 0
+            }
+        }
+    }
+}

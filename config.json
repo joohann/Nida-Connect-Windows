@@ -1,0 +1,28 @@
+{
+  "appName": "Nida Connect",
+  "executableName": "NidaConnect",
+  "appId": "nl.majikan.nidaconnect",
+  "version": "0.1.0",
+  "minimumWindows": "10.0.22000.0",
+  "repository": "",
+  "homeAssistant": {
+    "integrationDomain": "nida",
+    "reconnectSeconds": 5,
+    "maxReconnectSeconds": 300,
+    "loginPort": 47815
+  },
+  "away": {
+    "distanceKm": 15,
+    "aladhanUrl": "https://api.aladhan.com/v1"
+  },
+  "standalone": {
+    "soundLibraryUrl": "https://nida.majikan.nl/sounds"
+  },
+  "update": {
+    "feedUrl": "https://raw.githubusercontent.com/{repository}/main/appcast.xml",
+    "downloadUrl": "https://github.com/{repository}/releases/download/v{version}/{executableName}-{version}-{arch}.zip",
+    "releaseNotesUrl": "https://github.com/{repository}/releases/tag/v{version}",
+    "publicKey": "",
+    "checkSeconds": 86400
+  }
+}

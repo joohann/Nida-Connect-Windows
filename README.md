@@ -1,0 +1,111 @@
+# Nida Connect for Windows
+
+A Windows 11 tray app that shows a countdown to the next Islamic prayer in a small label above the
+taskbar clock. Prayer times come from the [Nida](https://nida.majikan.nl) integration in Home Assistant,
+or, without Home Assistant, from the Aladhan API.
+
+This is the Windows sibling of the macOS menu bar app. The product name, version and URLs live only in
+[`config.json`](config.json).
+
+## Status
+
+Early skeleton (0.1.0). What works today:
+
+- the pure prayer-time logic, ported from the macOS app and covered by unit tests: upcoming prayer,
+  pre-adhan phases, countdown formats, gold label at the adhan, prayer curtain timing, notification
+  and sound planning, playback modes;
+- the language files in 10 languages, with English as the source;
+- prayer times without Home Assistant: Aladhan's times for the PC's location (Windows location) or a
+  fixed place, fetched once per day and kept for offline starts;
+- a WinUI 3 app that shows the countdown in a floating label above the clock, ticking on whole seconds
+  with a blinking colon, orange and red at the pre-adhans and gold at the adhan;
+- a crescent in the notification area in the same colours, with the countdown in its tooltip;
+- a panel, opened by clicking the label or the crescent, with the next prayer and its countdown,
+  today's five times, the hijri date and where the times come from.
+
+Until the settings window exists, a fixed place can be set by hand in
+`%APPDATA%\Nida Connect\settings.json` (the folder follows `appName`):
+
+```json
+{
+  "standalone": {
+    "method": 3,
+    "manualPlace": { "name": "Amsterdam", "coordinate": { "latitude": 52.37, "longitude": 4.9 } }
+  }
+}
+```
+
+Planned next: Home Assistant connection and sign-in, notifications, sounds with media pause, the curtain, settings and setup, then updates
+via WinSparkle.
+
+## Requirements
+
+- Windows 11 (x64 or ARM64)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0): `winget install Microsoft.DotNet.SDK.10`
+
+Visual Studio is optional. The app is unpackaged and self-contained: no MSIX, no Developer Mode and
+no separate Windows App SDK runtime needed.
+
+## Build and run on Windows
+
+From the repository root, in PowerShell or a terminal:
+
+```powershell
+dotnet test tests\NidaConnect.Core.Tests
+dotnet build src\NidaConnect.App -c Debug
+dotnet run --project src\NidaConnect.App -c Debug
+```
+
+The executable lands in `src\NidaConnect.App\bin\x64\Debug\net10.0-windows10.0.22621.0\win-x64\`.
+On an ARM PC add `-p:Platform=ARM64` to the build and run commands.
+
+Windows asks for your location on the first start. If it does not, turn on Settings, Privacy and
+security, Location, "Let desktop apps access your location".
+
+Windows puts new tray icons behind the ^ arrow. To keep the crescent next to the clock, drag it onto the
+taskbar, or turn it on under Settings, Personalization, Taskbar, Other system tray icons.
+Quit from the panel.
+
+## Build on macOS or Linux
+
+The WinUI app needs Windows tools (XAML compiler, MakePri), but the logic and its tests build anywhere:
+
+```sh
+dotnet test tests/NidaConnect.Core.Tests
+```
+
+## Structure
+
+| Path | What |
+| --- | --- |
+| `config.json` | Central config: product name, executable name, version, URLs. Read by MSBuild and the app. |
+| `Strings/<lang>.json` | One flat file per language. `en.json` is the source; missing or empty keys fall back to English. |
+| `scripts/i18n.ps1` | Reports missing keys, creates an empty language file, or adds missing keys empty. |
+| `src/NidaConnect.Core` | Platform-free logic: value objects, prayer clock, label presenter, planners, localizer, config. |
+| `src/NidaConnect.Infrastructure` | Platform-free I/O: Aladhan client, JSON preferences store. |
+| `src/NidaConnect.App` | WinUI 3 app: composition root, windows and Windows services. |
+| `tests/NidaConnect.Core.Tests` | xUnit tests for Core and Infrastructure. |
+
+The app only draws what Core decides. Services take their dependencies through constructors and
+interfaces, so everything with logic can be tested without Windows.
+
+## Languages
+
+English (source), Dutch, Arabic, German, Spanish, French, Indonesian, Japanese, Turkish and
+Simplified Chinese. Placeholders are `{0}`, `{1}`, as in .NET format strings.
+
+```powershell
+scripts\i18n.ps1                # report missing, empty and extra keys
+scripts\i18n.ps1 new de-AT      # create Strings\de-AT.json with every key empty
+scripts\i18n.ps1 fill nl        # add the missing keys to Strings\nl.json, empty
+```
+
+A unit test also checks that every language has exactly the English keys and placeholders.
+
+## Renaming
+
+Change `appName` (and `executableName` if needed) in `config.json`. Nothing else holds the name.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NidaConnect.Core</RootNamespace>
+    <AssemblyName>NidaConnect.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NidaConnect.Core.Tests" />
+  </ItemGroup>
+</Project>

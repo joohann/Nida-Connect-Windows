@@ -1,0 +1,71 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using NidaConnect.Core.Domain;
+using NidaConnect.Core.State;
+
+namespace NidaConnect.Infrastructure.Preferences;
+
+/// <summary>
+/// Keeps the preferences in one JSON file (in %APPDATA% on Windows). Every change is written at once,
+/// through a temporary file so a crash never leaves half a file. A broken file starts from the defaults.
+/// </summary>
+public sealed class JsonPreferencesStore : IPreferencesStore
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        IgnoreReadOnlyProperties = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    private readonly string _path;
+    private readonly PreferencesFile _file;
+
+    public JsonPreferencesStore(string path)
+    {
+        _path = path;
+        _file = Read(path);
+    }
+
+    public AppSettings Settings
+    {
+        get => _file.Settings ?? new AppSettings();
+        set => Save(() => _file.Settings = value);
+    }
+
+    public StandaloneSettings Standalone
+    {
+        get => _file.Standalone ?? new StandaloneSettings();
+        set => Save(() => _file.Standalone = value);
+    }
+
+    public PrayerDay? LastStandaloneDay
+    {
+        get => _file.LastStandaloneDay?.ToDay();
+        set => Save(() => _file.LastStandaloneDay = value is null ? null : StoredPrayerDay.From(value));
+    }
+
+    private static PreferencesFile Read(string path)
+    {
+        try
+        {
+            return File.Exists(path)
+                ? JsonSerializer.Deserialize<PreferencesFile>(File.ReadAllText(path), Options) ?? new PreferencesFile()
+                : new PreferencesFile();
+        }
+        catch (JsonException)
+        {
+            return new PreferencesFile();
+        }
+    }
+
+    private void Save(Action change)
+    {
+        change();
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
+        var temporary = _path + ".tmp";
+        File.WriteAllText(temporary, JsonSerializer.Serialize(_file, Options));
+        File.Move(temporary, _path, overwrite: true);
+    }
+}
