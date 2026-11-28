@@ -47,7 +47,8 @@ public sealed class LabelPresenter(PrayerClock clock, TimeFormatter time, ILocal
         }
         var countdown = CountdownFormatter.Label(next.Remaining(now), settings.ShowSeconds,
             secondsAlways: settings.Style == LabelStyle.Precise);
-        return settings.Style is LabelStyle.Named or LabelStyle.Precise
+        // The icon style shows this text only as the tray tooltip, where the prayer's name helps.
+        return settings.Style is LabelStyle.Named or LabelStyle.Precise or LabelStyle.Icon
             ? $"{l.T(next.Prayer.LocalizationKey())} {countdown}"
             : countdown;
     }

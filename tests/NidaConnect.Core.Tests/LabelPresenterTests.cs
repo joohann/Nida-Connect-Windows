@@ -41,6 +41,7 @@ public class LabelPresenterTests
 
         Assert.False(state.ShowLabel);
         Assert.Equal(LabelTone.PreAdhan1, state.Tone);
+        Assert.Equal("Asr 21:00", state.Text);
     }
 
     [Theory]
@@ -84,6 +85,12 @@ public class LabelPresenterTests
     {
         Assert.True(Present(new AppSettings { Style = LabelStyle.Named, ShowMoon = true }).ShowMoon);
         Assert.False(Present(new AppSettings { Style = LabelStyle.Compact, ShowMoon = true }).ShowMoon);
+    }
+
+    [Fact]
+    public void Windows_starts_with_only_the_moon()
+    {
+        Assert.Equal(LabelStyle.Icon, new AppSettings().Style);
     }
 
     [Fact]

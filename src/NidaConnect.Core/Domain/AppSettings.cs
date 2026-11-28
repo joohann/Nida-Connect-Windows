@@ -7,8 +7,12 @@ public sealed record AppSettings
 
     public PrayerSource Source { get; init; } = PrayerSource.HomeAssistant;
 
-    // Label above the clock
-    public LabelStyle Style { get; init; } = LabelStyle.Compact;
+    // Label
+    /// <summary>
+    /// Only the moon in the notification area by default: Windows 11 offers apps no room for text in the taskbar
+    /// (the macOS app shows text in the menu bar). The countdown is in the moon's tooltip and in the panel.
+    /// </summary>
+    public LabelStyle Style { get; init; } = LabelStyle.Icon;
 
     /// <summary>A moon before the name; only with the name styles.</summary>
     public bool ShowMoon { get; init; }

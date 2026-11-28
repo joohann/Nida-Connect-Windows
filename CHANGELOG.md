@@ -14,12 +14,14 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - Prayer-time logic ported from the macOS app: upcoming prayer and pre-adhan phases, countdown formats,
   label styles and colours, gold label at the adhan, prayer curtain timing, notification and sound
   planning, and playback modes.
-- Floating label above the taskbar clock, always on top, ticking on whole seconds.
+- The crescent in the notification area is the label ("Icon only", as in the macOS app): its colour follows
+  the pre-adhan phases, it turns into a gold tile at the adhan, and its tooltip shows the prayer and countdown.
+  Windows 11 gives apps no place for text in the taskbar, so there is no text label.
 - Prayer times without Home Assistant from Aladhan, for the PC's location or a fixed place, fetched once
   per day and place and kept in `%APPDATA%` for offline starts.
 - Tray icon: a crescent in the phase colours (gold tile at the adhan), with the countdown as tooltip.
 - Panel with the next prayer, a countdown and progress bar, today's times, the hijri date and the source,
-  opened from the tray icon or the label. Opening it ends the gold label.
+  opened from the tray icon. Opening it ends the gold label; it takes the focus and closes on a click elsewhere.
 - Hijri month names in all 10 languages.
 - Home Assistant connection: sign-in through Home Assistant's login page in the browser (OAuth with PKCE on a
   loopback port) or a long-lived token, kept encrypted with Windows DPAPI. Follows Nida's sensors and settings

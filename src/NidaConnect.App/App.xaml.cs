@@ -30,7 +30,6 @@ public partial class App : Application
     /// <summary>One client for the whole run, as HttpClient is meant to be used.</summary>
     private static readonly HttpClient Http = new();
 
-    private CountdownLabelWindow? _label;
     private PanelWindow? _panel;
     private TrayIconView? _tray;
     private HomeAssistantClient? _homeAssistantClient;
@@ -85,15 +84,12 @@ public partial class App : Application
 
         _panel = new PanelWindow(config, localizer);
         var panel = new PanelController(panelPresenter, coordinator, signal, status, clock, _panel);
-        _label = new CountdownLabelWindow(config, localizer);
-        _label.Clicked += panel.Toggle;
         _tray = new TrayIconView(config.AppName, panel.Toggle);
         _panel.HomeAssistantRequested += () => ShowConnectWindow(homeAssistant, localizer, status);
 
-        var renderer = new LabelRenderer(presenter, signal, coordinator, status, [_label, _tray]);
+        var renderer = new LabelRenderer(presenter, signal, coordinator, status, [_tray]);
         _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel]);
 
-        // The label shows itself without taking focus once its first state is drawn.
         _ticker.Start();
         homeAssistant.Start();
         if (!homeAssistant.IsConfigured)

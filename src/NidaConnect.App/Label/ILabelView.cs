@@ -2,7 +2,7 @@ using NidaConnect.Core.Labels;
 
 namespace NidaConnect.App.Label;
 
-/// <summary>Something that shows the label state: the window above the clock, later also the tray icon.</summary>
+/// <summary>Something that shows the label state: the moon in the notification area.</summary>
 public interface ILabelView
 {
     void Render(LabelState state);

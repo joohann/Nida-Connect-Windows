@@ -1,7 +1,7 @@
 # Nida Connect for Windows
 
-A Windows 11 tray app that shows a countdown to the next Islamic prayer in a small label above the
-taskbar clock. Prayer times come from the [Nida](https://nida.majikan.nl) integration in Home Assistant,
+A Windows 11 tray app that shows the next Islamic prayer as a crescent next to the taskbar clock, in the
+colours of the countdown, with the countdown in its tooltip and panel. Prayer times come from the [Nida](https://nida.majikan.nl) integration in Home Assistant,
 or, without Home Assistant, from the Aladhan API.
 
 This is the Windows sibling of the macOS menu bar app. The product name, version and URLs live only in
@@ -20,10 +20,10 @@ Early skeleton (0.1.0). What works today:
   and follows Nida's prayer sensors and pre-adhan settings live, reconnecting by itself;
 - prayer times without Home Assistant, or until Nida answers: Aladhan's times for the PC's location (Windows location) or a
   fixed place, fetched once per day and kept for offline starts;
-- a WinUI 3 app that shows the countdown in a floating label above the clock, ticking on whole seconds
-  with a blinking colon, orange and red at the pre-adhans and gold at the adhan;
-- a crescent in the notification area in the same colours, with the countdown in its tooltip;
-- a panel, opened by clicking the label or the crescent, with the next prayer and its countdown,
+- a crescent in the notification area, ticking with the system clock: the taskbar's colour, orange and red
+  at the pre-adhans and a gold tile at the adhan, with the prayer and countdown in its tooltip. This is the
+  macOS app's "Icon only" style: Windows 11 offers apps no room for text in the taskbar;
+- a panel, opened by clicking the crescent, with the next prayer and its countdown,
   today's five times, the hijri date and where the times come from.
 
 Until the settings window exists, a fixed place can be set by hand in

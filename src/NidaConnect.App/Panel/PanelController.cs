@@ -32,6 +32,7 @@ internal sealed class PanelController(
         if (view.IsOpen)
         {
             view.Render(presenter.Present(state.Day, state.PreAdhan, now), status.Current());
+            view.CloseIfInactive();
         }
     }
 }

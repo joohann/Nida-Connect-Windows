@@ -12,4 +12,7 @@ internal interface IPanelView
     void Open(PanelState state, string status);
 
     void Render(PanelState state, string status);
+
+    /// <summary>Closes the panel when another window has the focus, like the Windows flyouts.</summary>
+    void CloseIfInactive();
 }

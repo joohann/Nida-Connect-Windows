@@ -23,6 +23,10 @@ public sealed partial class PanelWindow : Window, IPanelView
 
     private readonly nint _hwnd;
     private DateTimeOffset _closedAt = DateTimeOffset.MinValue;
+    private DateTimeOffset _openedAt = DateTimeOffset.MinValue;
+
+    /// <summary>A moment for Windows to hand over the focus before the panel checks it.</summary>
+    private static readonly TimeSpan FocusGrace = TimeSpan.FromSeconds(1);
 
     public PanelWindow(AppConfig config, ILocalizer l)
     {
@@ -58,6 +62,17 @@ public sealed partial class PanelWindow : Window, IPanelView
         Render(state, status);
         FitAndPlace();
         Activate();
+        // Opened from the tray, Windows lets the app take the focus; ask for it, so a click elsewhere closes the panel.
+        NativeMethods.SetForegroundWindow(_hwnd);
+        _openedAt = DateTimeOffset.Now;
+    }
+
+    void IPanelView.CloseIfInactive()
+    {
+        if (AppWindow.IsVisible && DateTimeOffset.Now - _openedAt > FocusGrace && NativeMethods.GetForegroundWindow() != _hwnd)
+        {
+            HidePanel();
+        }
     }
 
     public void Render(PanelState state, string status)
@@ -116,8 +131,7 @@ public sealed partial class PanelWindow : Window, IPanelView
     {
         if (args.WindowActivationState == WindowActivationState.Deactivated && AppWindow.IsVisible)
         {
-            AppWindow.Hide();
-            _closedAt = DateTimeOffset.Now;
+            HidePanel();
         }
     }
 
@@ -128,6 +142,12 @@ public sealed partial class PanelWindow : Window, IPanelView
     {
         AppWindow.Hide();
         HomeAssistantRequested?.Invoke();
+    }
+
+    private void HidePanel()
+    {
+        AppWindow.Hide();
+        _closedAt = DateTimeOffset.Now;
     }
 
     private void OnQuit(object sender, RoutedEventArgs e) => Application.Current.Exit();
