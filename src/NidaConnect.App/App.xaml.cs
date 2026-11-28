@@ -7,6 +7,7 @@ using NidaConnect.App.Label;
 using NidaConnect.App.Location;
 using NidaConnect.App.Notifications;
 using NidaConnect.App.Panel;
+using NidaConnect.App.Settings;
 using NidaConnect.App.Sounds;
 using NidaConnect.App.Time;
 using NidaConnect.App.Tray;
@@ -42,6 +43,7 @@ public partial class App : Application
     private DispatcherQueueTimer? _testTimer;
     private HomeAssistantClient? _homeAssistantClient;
     private ConnectWindow? _connectWindow;
+    private SettingsWindow? _settingsWindow;
     private DnssdServerDiscovery? _discovery;
     private SecondTicker? _ticker;
     private FileLog? _log;
@@ -104,7 +106,17 @@ public partial class App : Application
         var panel = new PanelController(panelPresenter, coordinator, signal, status, sounds, localizer, clock, _panel);
         _panel.StopRequested += () => sounds.Stop(StopReason.StopButton, clock.Now);
         _tray = new TrayIconView(config.AppName, panel.Toggle);
-        _panel.HomeAssistantRequested += () => ShowConnectWindow(homeAssistant, localizer, status);
+        var startup = new StartupRegistration(config.AppName, Environment.ProcessPath ?? Path.Combine(root, config.ExecutableName + ".exe"));
+        _panel.SettingsRequested += () =>
+        {
+            if (_settingsWindow is null)
+            {
+                _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, signal,
+                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status));
+                _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            }
+            _settingsWindow.ShowCentered();
+        };
 
         var notificationIcon = Path.Combine(dataFolder, "notification-icon.png");
         MoonIcon.SavePng(notificationIcon, System.Drawing.Color.FromArgb(0x3A, 0x2A, 0x05), System.Drawing.Color.FromArgb(0xF8, 0xCB, 0x5B));

@@ -35,6 +35,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   off), with home detected through discovery. Other media pauses through the Windows media controls and
   resumes after. The panel shows what plays with a Stop button, opening it stops the sound, and the
   notifications have a Stop button. `--test-sound` plays the jingle after 10 seconds.
+- Settings window, opened from the panel: moon colour, gold label (duration and test), the three notifications
+  with Nida's minutes, playback mode with a test, pausing music, prayer-time source and Aladhan method, Home
+  Assistant status, and opening at sign-in (the user's startup list). Changes apply at once.
 - Away from home: beyond `away.distanceKm` from Nida's location (or Home Assistant's home), the times come from
   Aladhan for where the PC is, with Nida's calculation method; the panel shows the distance. One shared
   location tracker serves both Aladhan uses.

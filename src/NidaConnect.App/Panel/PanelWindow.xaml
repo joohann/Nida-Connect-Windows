@@ -22,7 +22,7 @@
     <TextBlock x:Name="Status" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button x:Name="HomeAssistantButton" Click="OnHomeAssistant" />
+      <Button x:Name="SettingsButton" Click="OnSettings" />
       <Button x:Name="QuitButton" Click="OnQuit" />
     </StackPanel>
   </StackPanel>

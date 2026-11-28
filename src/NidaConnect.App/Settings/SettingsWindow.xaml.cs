@@ -1,0 +1,205 @@
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.Windows.AppNotifications;
+using NidaConnect.App.Common;
+using NidaConnect.App.Interop;
+using NidaConnect.Core.Configuration;
+using NidaConnect.Core.Domain;
+using NidaConnect.Core.HomeAssistant;
+using NidaConnect.Core.Labels;
+using NidaConnect.Core.Localization;
+using NidaConnect.Core.Sounds;
+using NidaConnect.Core.State;
+using NidaConnect.Core.Time;
+using Windows.Graphics;
+
+namespace NidaConnect.App.Settings;
+
+/// <summary>
+/// The settings, laid out like Windows 11 Settings and grouped like the macOS app: alerts, sound and notifications,
+/// prayer times, Home Assistant and general. Every change applies at once and is saved.
+/// </summary>
+public sealed partial class SettingsWindow : Window
+{
+    private static readonly PlaybackMode[] Modes = [PlaybackMode.Away, PlaybackMode.Always, PlaybackMode.Home, PlaybackMode.Off];
+
+    private readonly IPreferencesStore _preferences;
+    private readonly PrayerCoordinator _state;
+    private readonly HomeAssistantConnection _homeAssistant;
+    private readonly ILocalizer _l;
+    private TextBlock? _colorHelp;
+    private TextBlock? _homeAssistantStatus;
+    private TextBlock? _playbackHelp;
+    private TextBlock? _notifyPre1;
+    private TextBlock? _notifyPre2;
+    private StackPanel? _standalone;
+    private StatusText? _status;
+    private TextBlock? _sourceHelp;
+
+    internal SettingsWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
+        HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, PrayerSignalTracker signal,
+        IClock clock, StartupRegistration startup, Action openHomeAssistant)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(l);
+        _preferences = preferences;
+        _state = state;
+        _homeAssistant = homeAssistant;
+        _l = l;
+        InitializeComponent();
+        Title = l.T("settings.title");
+        Sections.FlowDirection = l.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop();
+
+        var s = preferences.Settings;
+        Sections.Children.Add(new TextBlock { Text = l.T("settings.title"), Style = (Style)Application.Current.Resources["TitleTextBlockStyle"] });
+
+        // Alerts
+        Sections.Children.Add(SettingsCard.Header(l.T("settings.alerts")));
+        Sections.Children.Add(SettingsCard.Create("", l.T("alert.color"), null,
+            SettingsCard.Switch(s.ColorPreAdhan, on => Update(x => x with { ColorPreAdhan = on })), out var colorHelp));
+        _colorHelp = colorHelp;
+        var minutes = new ComboBox();
+        foreach (var m in AppSettings.PrayerSignalChoices)
+        {
+            minutes.Items.Add(l.T("settings.minutes", m));
+        }
+        minutes.SelectedIndex = Math.Max(0, AppSettings.PrayerSignalChoices.ToList().IndexOf(s.PrayerSignalMinutes));
+        minutes.SelectionChanged += (_, _) => Update(x => x with { PrayerSignalMinutes = AppSettings.PrayerSignalChoices[minutes.SelectedIndex] });
+        var preview = new Button { Content = l.T("action.test") };
+        preview.Click += (_, _) => signal.Preview(clock.Now, TimeSpan.FromSeconds(10));
+        var signalControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        signalControls.Children.Add(minutes);
+        signalControls.Children.Add(preview);
+        signalControls.Children.Add(SettingsCard.Switch(s.PrayerSignal, on => Update(x => x with { PrayerSignal = on })));
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.prayerSignal"), l.T("alert.signal.body"), signalControls));
+
+        // Sound and notifications
+        Sections.Children.Add(SettingsCard.Header(l.T("settings.soundAndNotifications")));
+        var denied = AppNotificationManager.IsSupported() && AppNotificationManager.Default.Setting != AppNotificationSetting.Enabled;
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.notifyPreAdhan1"), null,
+            SettingsCard.Switch(s.NotifyPreAdhan1, on => Update(x => x with { NotifyPreAdhan1 = on })), out _notifyPre1));
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.notifyPreAdhan2"), null,
+            SettingsCard.Switch(s.NotifyPreAdhan2, on => Update(x => x with { NotifyPreAdhan2 = on })), out _notifyPre2));
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.notifyAtPrayer"),
+            denied ? l.T("settings.notificationsDenied") : null,
+            SettingsCard.Switch(s.NotifyAtPrayer, on => Update(x => x with { NotifyAtPrayer = on }))));
+
+        var mode = new ComboBox();
+        foreach (var m in Modes)
+        {
+            mode.Items.Add(l.T($"playback.{Id(m)}.title"));
+        }
+        mode.SelectedIndex = Array.IndexOf(Modes, s.Playback);
+        mode.SelectionChanged += (_, _) =>
+        {
+            Update(x => x with { Playback = Modes[mode.SelectedIndex] });
+            Refresh();
+        };
+        var test = new Button { Content = l.T("action.test") };
+        test.Click += (_, _) => _ = sounds.PlayAsync(new PlannedSound(Prayer.Asr, SoundKind.PreAdhan,
+            homeAssistant.Audio.File(SoundCategory.PreAdhanJingle), homeAssistant.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
+        var playbackControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        playbackControls.Children.Add(test);
+        playbackControls.Children.Add(mode);
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.playback"), null, playbackControls, out _playbackHelp));
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.pauseMedia"), l.T("settings.pauseMediaHelp"),
+            SettingsCard.Switch(s.PauseMedia, on => Update(x => x with { PauseMedia = on }))));
+
+        // Prayer times
+        Sections.Children.Add(SettingsCard.Header(l.T("settings.prayerTimes")));
+        var source = new ComboBox();
+        source.Items.Add(l.T("source.homeAssistant"));
+        source.Items.Add(l.T("source.standalone"));
+        source.SelectedIndex = s.Source == PrayerSource.Standalone ? 1 : 0;
+        source.SelectionChanged += (_, _) =>
+        {
+            Update(x => x with { Source = source.SelectedIndex == 1 ? PrayerSource.Standalone : PrayerSource.HomeAssistant });
+            Refresh();
+        };
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.source"), null, source, out var sourceHelp));
+        _sourceHelp = sourceHelp;
+
+        _standalone = new StackPanel();
+        var method = new ComboBox { MaxWidth = 280 };
+        foreach (var id in CalculationMethods.Ids)
+        {
+            method.Items.Add(l.T(CalculationMethods.Key(id)));
+        }
+        method.SelectedIndex = Math.Max(0, CalculationMethods.Ids.ToList().IndexOf(preferences.Standalone.Method));
+        method.SelectionChanged += (_, _) =>
+            preferences.Standalone = preferences.Standalone with { Method = CalculationMethods.Ids[method.SelectedIndex] };
+        _standalone.Children.Add(SettingsCard.Create("", l.T("settings.method"), null, method));
+        _standalone.Children.Add(SettingsCard.Create("", l.T("settings.location"),
+            preferences.Standalone.ManualPlace?.Name ?? l.T("place.automatic"), null));
+        Sections.Children.Add(_standalone);
+
+        // Home Assistant
+        Sections.Children.Add(SettingsCard.Header(l.T("settings.homeAssistant")));
+        var open = new Button { Content = l.T("action.open") };
+        open.Click += (_, _) => openHomeAssistant();
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.homeAssistant"), null, open, out _homeAssistantStatus));
+        _status = status;
+
+        // General
+        Sections.Children.Add(SettingsCard.Header(l.T("settings.general")));
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.launchAtLogin"), null,
+            SettingsCard.Switch(startup.IsEnabled, startup.Set)));
+        Sections.Children.Add(new TextBlock
+        {
+            Text = $"{config.AppName} · {l.T("settings.version", config.Version)}",
+            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Margin = new Thickness(2, 12, 0, 0),
+        });
+
+        homeAssistant.Changed += Refresh;
+        Closed += (_, _) => homeAssistant.Changed -= Refresh;
+        Refresh();
+    }
+
+    /// <summary>Shows the window centred on the screen.</summary>
+    public void ShowCentered()
+    {
+        Activate();
+        var scale = NativeMethods.GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+        AppWindow.Resize(new SizeInt32((int)(620 * scale), (int)(760 * scale)));
+        var work = DisplayArea.Primary.WorkArea;
+        var size = AppWindow.Size;
+        AppWindow.Move(new PointInt32(work.X + (work.Width - size.Width) / 2, work.Y + (work.Height - size.Height) / 2));
+    }
+
+    private void Update(Func<AppSettings, AppSettings> change) => _preferences.Settings = change(_preferences.Settings);
+
+    /// <summary>Texts that follow Nida and the connection: the pre-adhan minutes, the playback help, the status.</summary>
+    private void Refresh()
+    {
+        var preAdhan = _state.PreAdhan;
+        var settings = _preferences.Settings;
+        Set(_colorHelp, _l.T("settings.colorPreAdhanHelp", preAdhan.FirstMinutes, preAdhan.SecondMinutes));
+        Set(_notifyPre1, preAdhan.FirstMinutes > 0 ? _l.T("settings.minutes", preAdhan.FirstMinutes) : _l.T("settings.offInNida"));
+        Set(_notifyPre2, preAdhan.SecondEnabled ? _l.T("settings.minutes", preAdhan.SecondMinutes) : _l.T("settings.offInNida"));
+        Set(_playbackHelp, _l.T($"playback.{Id(settings.Playback)}.body"));
+        Set(_sourceHelp, _l.T(settings.Source == PrayerSource.Standalone ? "source.standalone.body" : "source.homeAssistant.body"));
+        Set(_homeAssistantStatus, _homeAssistant.IsConfigured && _status is not null
+            ? $"{_status.Connection(_homeAssistant.State)} · {_homeAssistant.Server?.Display}"
+            : _l.T("connection.notConfigured"));
+        if (_standalone is not null)
+        {
+            _standalone.Visibility = settings.Source == PrayerSource.Standalone ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private static void Set(TextBlock? block, string text)
+    {
+        if (block is null)
+        {
+            return;
+        }
+        block.Text = text;
+        block.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string Id(PlaybackMode mode) => mode.ToString().ToLowerInvariant();
+}

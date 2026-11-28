@@ -35,7 +35,7 @@ public sealed partial class PanelWindow : Window, IPanelView
         InitializeComponent();
         Title = config.AppName;
         QuitButton.Content = l.T("action.quit", config.AppName);
-        HomeAssistantButton.Content = l.T("settings.homeAssistant");
+        SettingsButton.Content = l.T("action.settings");
         StopButton.Content = l.T("action.stop");
         Root.FlowDirection = l.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SystemBackdrop = new DesktopAcrylicBackdrop();
@@ -147,13 +147,13 @@ public sealed partial class PanelWindow : Window, IPanelView
         }
     }
 
-    /// <summary>The Home Assistant button was clicked.</summary>
-    public event Action? HomeAssistantRequested;
+    /// <summary>The Settings button was clicked.</summary>
+    public event Action? SettingsRequested;
 
-    private void OnHomeAssistant(object sender, RoutedEventArgs e)
+    private void OnSettings(object sender, RoutedEventArgs e)
     {
-        AppWindow.Hide();
-        HomeAssistantRequested?.Invoke();
+        HidePanel();
+        SettingsRequested?.Invoke();
     }
 
     private void HidePanel()

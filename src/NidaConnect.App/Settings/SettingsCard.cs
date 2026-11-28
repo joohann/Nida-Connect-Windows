@@ -1,0 +1,66 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+namespace NidaConnect.App.Settings;
+
+/// <summary>Builds the Windows 11 settings look: rounded cards with an icon, a title, a description and a control.</summary>
+internal static class SettingsCard
+{
+    public static TextBlock Header(string text) => new()
+    {
+        Text = text,
+        Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
+        Margin = new Thickness(2, 16, 0, 4),
+    };
+
+    /// <param name="glyph">A Segoe Fluent Icons glyph.</param>
+    public static Border Create(string glyph, string title, string? description, FrameworkElement? control, out TextBlock descriptionBlock)
+    {
+        var grid = new Grid { ColumnSpacing = 16 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        grid.Children.Add(new FontIcon { Glyph = glyph, FontSize = 18, VerticalAlignment = VerticalAlignment.Center });
+        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        texts.Children.Add(new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap });
+        descriptionBlock = new TextBlock
+        {
+            Text = description ?? string.Empty,
+            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Visibility = string.IsNullOrEmpty(description) ? Visibility.Collapsed : Visibility.Visible,
+        };
+        texts.Children.Add(descriptionBlock);
+        Grid.SetColumn(texts, 1);
+        grid.Children.Add(texts);
+        if (control is not null)
+        {
+            control.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(control, 2);
+            grid.Children.Add(control);
+        }
+        return new Border
+        {
+            Child = grid,
+            Padding = new Thickness(16, 12, 16, 12),
+            Margin = new Thickness(0, 0, 0, 4),
+            CornerRadius = new CornerRadius(6),
+            Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
+            BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            BorderThickness = new Thickness(1),
+        };
+    }
+
+    public static Border Create(string glyph, string title, string? description, FrameworkElement? control) =>
+        Create(glyph, title, description, control, out _);
+
+    public static ToggleSwitch Switch(bool on, Action<bool> changed)
+    {
+        var toggle = new ToggleSwitch { IsOn = on, OnContent = string.Empty, OffContent = string.Empty, MinWidth = 0 };
+        toggle.Toggled += (_, _) => changed(toggle.IsOn);
+        return toggle;
+    }
+}
