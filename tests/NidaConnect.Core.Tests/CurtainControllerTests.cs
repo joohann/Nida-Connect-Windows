@@ -43,6 +43,17 @@ public class CurtainControllerTests
     }
 
     [Fact]
+    public void A_preview_shows_even_when_the_curtain_is_off()
+    {
+        _curtain.Preview(Prayer.Asr, T.At(13, 0), TimeSpan.FromSeconds(15));
+
+        Assert.False(_curtain.Tick(T.Day(), new AppSettings(), T.At(13, 0, 1)));
+        Assert.NotNull(_curtain.Current);
+        Assert.True(_curtain.Tick(T.Day(), new AppSettings(), T.At(13, 0, 15)));
+        Assert.Null(_curtain.Current);
+    }
+
+    [Fact]
     public void Switching_it_off_opens_it_and_keeps_it_open()
     {
         _curtain.Tick(T.Day(), _on, T.At(14, 21, 1));

@@ -39,7 +39,7 @@ public sealed partial class SettingsWindow : Window
 
     internal SettingsWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, PrayerSignalTracker signal,
-        IClock clock, StartupRegistration startup, Action openHomeAssistant)
+        IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(l);
@@ -74,6 +74,13 @@ public sealed partial class SettingsWindow : Window
         signalControls.Children.Add(preview);
         signalControls.Children.Add(SettingsCard.Switch(s.PrayerSignal, on => Update(x => x with { PrayerSignal = on })));
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.prayerSignal"), l.T("alert.signal.body"), signalControls));
+
+        var curtainTest = new Button { Content = l.T("action.test") };
+        curtainTest.Click += (_, _) => previewCurtain();
+        var curtainControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        curtainControls.Children.Add(curtainTest);
+        curtainControls.Children.Add(SettingsCard.Switch(s.PrayerCurtain, on => Update(x => x with { PrayerCurtain = on })));
+        Sections.Children.Add(SettingsCard.Create("", l.T("settings.prayerCurtain"), l.T("settings.prayerCurtainHelp"), curtainControls));
 
         // Sound and notifications
         Sections.Children.Add(SettingsCard.Header(l.T("settings.soundAndNotifications")));

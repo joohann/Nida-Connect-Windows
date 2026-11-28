@@ -18,6 +18,7 @@ public sealed class CurtainController
     public static readonly TimeSpan HoldTime = TimeSpan.FromSeconds(2);
 
     private DateTimeOffset? _handled;
+    private bool _wasOn;
 
     /// <summary>The curtain while it is closed; null while it is open.</summary>
     public CurtainMoment? Current { get; private set; }
@@ -31,10 +32,12 @@ public sealed class CurtainController
         {
             Current = null;
         }
-        if (!settings.PrayerCurtain && Current is not null)
+        // Switching it off opens a closed curtain; a preview stays while it is off, as on the Mac.
+        if (_wasOn && !settings.PrayerCurtain)
         {
             Current = null;
         }
+        _wasOn = settings.PrayerCurtain;
         if (settings.PrayerCurtain && Current is null
             && PrayerClock.JustStarted(day, now, CloseWindow) is { } started && started.Time != _handled)
         {

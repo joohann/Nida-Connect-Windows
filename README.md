@@ -31,6 +31,8 @@ Early skeleton (0.1.0). What works today:
   played at Nida's volumes when the playback mode says so (by default only away from home, where Home
   Assistant cannot be heard). Other media pauses through the Windows media controls and resumes after.
   Opening the panel or Stop in the notification ends the sound. `--test-sound` plays the jingle after 10 s;
+- the prayer curtain (off by default): at the adhan a dark curtain covers every screen with the prayer,
+  until Ctrl + Alt + Esc is held for 2 seconds or 20 minutes have passed. `--test-curtain` shows it for 15 s;
 - a settings window in the Windows 11 style, grouped like the macOS settings: moon colour and gold
   label, notifications, playback mode with a test, pausing music, prayer-time source and calculation
   method, Home Assistant, and opening at sign-in;
@@ -49,7 +51,7 @@ Until the settings window exists, a fixed place can be set by hand in
 }
 ```
 
-Planned next: setup at first start, choosing a fixed place, sounds from the Nida library without Home Assistant, the curtain, then updates
+Planned next: setup at first start, choosing a fixed place, sounds from the Nida library without Home Assistant, then updates
 via WinSparkle.
 
 ## Requirements

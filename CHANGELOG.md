@@ -35,6 +35,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   off), with home detected through discovery. Other media pauses through the Windows media controls and
   resumes after. The panel shows what plays with a Stop button, opening it stops the sound, and the
   notifications have a Stop button. `--test-sound` plays the jingle after 10 seconds.
+- Prayer curtain: at the adhan a dark curtain with the prayer covers every screen (the taskbar stays), opened by
+  holding Ctrl + Alt + Esc for 2 seconds or by itself after 20 minutes. Switch and test in the settings;
+  `--test-curtain` shows it for 15 seconds. A preview also works while the curtain is off, as on the Mac.
 - Settings window, opened from the panel: moon colour, gold label (duration and test), the three notifications
   with Nida's minutes, playback mode with a test, pausing music, prayer-time source and Aladhan method, Home
   Assistant status, and opening at sign-in (the user's startup list). Changes apply at once.

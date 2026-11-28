@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using NidaConnect.App.Common;
+using NidaConnect.App.Curtain;
 using NidaConnect.App.HomeAssistant;
 using NidaConnect.App.Label;
 using NidaConnect.App.Location;
@@ -12,6 +13,7 @@ using NidaConnect.App.Sounds;
 using NidaConnect.App.Time;
 using NidaConnect.App.Tray;
 using NidaConnect.Core.Configuration;
+using NidaConnect.Core.Curtain;
 using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Labels;
 using NidaConnect.Core.Localization;
@@ -106,13 +108,15 @@ public partial class App : Application
         var panel = new PanelController(panelPresenter, coordinator, signal, status, sounds, localizer, clock, _panel);
         _panel.StopRequested += () => sounds.Stop(StopReason.StopButton, clock.Now);
         _tray = new TrayIconView(config.AppName, panel.Toggle);
+        var curtain = new CurtainPresenter(new CurtainController(), coordinator, localizer, timeFormatter, dispatcher, log);
+        void PreviewCurtain() => curtain.Preview(prayerClock.Upcoming(coordinator.Day, coordinator.PreAdhan, clock.Now)?.Prayer ?? Core.Domain.Prayer.Dhuhr, clock.Now);
         var startup = new StartupRegistration(config.AppName, Environment.ProcessPath ?? Path.Combine(root, config.ExecutableName + ".exe"));
         _panel.SettingsRequested += () =>
         {
             if (_settingsWindow is null)
             {
                 _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, signal,
-                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status));
+                    clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }
             _settingsWindow.ShowCentered();
@@ -144,8 +148,14 @@ public partial class App : Application
             test.Start();
         }
 
+        if (Environment.GetCommandLineArgs().Contains("--test-curtain"))
+        {
+            // Closes the curtain for 15 seconds at start, to see what it looks like.
+            PreviewCurtain();
+        }
+
         var renderer = new LabelRenderer(presenter, signal, coordinator, status, [_tray]);
-        _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel, notifications, sounds]);
+        _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel, notifications, sounds, curtain]);
 
         _ticker.Start();
         homeAssistant.Start();
