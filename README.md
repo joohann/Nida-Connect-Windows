@@ -23,6 +23,8 @@ Early skeleton (0.1.0). What works today:
 - a crescent in the notification area, ticking with the system clock: the taskbar's colour, orange and red
   at the pre-adhans and a gold tile at the adhan, with the prayer and countdown in its tooltip. This is the
   macOS app's "Icon only" style: Windows 11 offers apps no room for text in the taskbar;
+- Windows notifications at the first and second pre-adhan and at the adhan, with the app's name and the
+  gold moon; a click opens the panel. Start the app with `--test-notification` to see a sample;
 - a panel, opened by clicking the crescent, with the next prayer and its countdown,
   today's five times, the hijri date and where the times come from.
 
@@ -38,7 +40,7 @@ Until the settings window exists, a fixed place can be set by hand in
 }
 ```
 
-Planned next: own times when far from home, notifications, sounds with media pause, the curtain, settings and setup, then updates
+Planned next: own times when far from home, settings for the notifications, sounds with media pause, the curtain, settings and setup, then updates
 via WinSparkle.
 
 ## Requirements

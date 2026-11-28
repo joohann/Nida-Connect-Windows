@@ -14,7 +14,31 @@ internal static class MoonIcon
 
     public static Icon Create(Color ink, Color? tile)
     {
-        using var bitmap = new Bitmap(Size, Size);
+        using var bitmap = Draw(ink, tile);
+        var handle = bitmap.GetHicon();
+        try
+        {
+            // Clone so the icon owns its own handle and the one from GetHicon can be released.
+            using var temporary = Icon.FromHandle(handle);
+            return (Icon)temporary.Clone();
+        }
+        finally
+        {
+            DestroyIcon(handle);
+        }
+    }
+
+    /// <summary>Saves the moon as a PNG, for places that take a picture file, such as notifications.</summary>
+    public static void SavePng(string path, Color ink, Color? tile)
+    {
+        using var bitmap = Draw(ink, tile);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    private static Bitmap Draw(Color ink, Color? tile)
+    {
+        var bitmap = new Bitmap(Size, Size);
         using (var g = Graphics.FromImage(bitmap))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -27,17 +51,7 @@ internal static class MoonIcon
             }
             DrawCrescent(g, ink, tile is null ? 4 : 12);
         }
-        var handle = bitmap.GetHicon();
-        try
-        {
-            // Clone so the icon owns its own handle and the one from GetHicon can be released.
-            using var temporary = Icon.FromHandle(handle);
-            return (Icon)temporary.Clone();
-        }
-        finally
-        {
-            DestroyIcon(handle);
-        }
+        return bitmap;
     }
 
     /// <summary>A disc with a smaller disc cut away towards the upper right.</summary>

@@ -23,6 +23,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - Panel with the next prayer, a countdown and progress bar, today's times, the hijri date and the source,
   opened from the tray icon. Opening it ends the gold label; it takes the focus and closes on a click elsewhere.
 - Hijri month names in all 10 languages.
+- Notifications at the first and second pre-adhan and at the adhan, through the Windows App SDK, with the app
+  name from config.json and the gold moon. Shown on the second they are due while the app runs; missed ones
+  are skipped after sleep. A click opens the panel. `--test-notification` shows a sample at start.
 - Home Assistant connection: sign-in through Home Assistant's login page in the browser (OAuth with PKCE on a
   loopback port) or a long-lived token, kept encrypted with Windows DPAPI. Follows Nida's sensors and settings
   over the WebSocket API, tries the home address before the external one or Nabu Casa, and reconnects with

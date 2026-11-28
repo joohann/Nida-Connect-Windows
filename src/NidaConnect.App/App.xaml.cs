@@ -5,6 +5,7 @@ using NidaConnect.App.Common;
 using NidaConnect.App.HomeAssistant;
 using NidaConnect.App.Label;
 using NidaConnect.App.Location;
+using NidaConnect.App.Notifications;
 using NidaConnect.App.Panel;
 using NidaConnect.App.Time;
 using NidaConnect.App.Tray;
@@ -12,6 +13,7 @@ using NidaConnect.Core.Configuration;
 using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Labels;
 using NidaConnect.Core.Localization;
+using NidaConnect.Core.Notifications;
 using NidaConnect.Core.Panel;
 using NidaConnect.Core.Prayers;
 using NidaConnect.Core.Standalone;
@@ -32,6 +34,7 @@ public partial class App : Application
 
     private PanelWindow? _panel;
     private TrayIconView? _tray;
+    private WindowsNotifier? _notifier;
     private HomeAssistantClient? _homeAssistantClient;
     private ConnectWindow? _connectWindow;
     private DnssdServerDiscovery? _discovery;
@@ -87,8 +90,21 @@ public partial class App : Application
         _tray = new TrayIconView(config.AppName, panel.Toggle);
         _panel.HomeAssistantRequested += () => ShowConnectWindow(homeAssistant, localizer, status);
 
+        var notificationIcon = Path.Combine(dataFolder, "notification-icon.png");
+        MoonIcon.SavePng(notificationIcon, System.Drawing.Color.FromArgb(0x3A, 0x2A, 0x05), System.Drawing.Color.FromArgb(0xF8, 0xCB, 0x5B));
+        _notifier = new WindowsNotifier(config.AppName, notificationIcon, DispatcherQueue.GetForCurrentThread(), panel.Toggle, log);
+        _notifier.Start();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => _notifier?.Dispose();
+        var notifications = new NotificationScheduler(new NotificationPlanner(localizer, timeFormatter, calendar), coordinator, _notifier, log);
+        if (Environment.GetCommandLineArgs().Contains("--test-notification"))
+        {
+            // Shows one sample notification at start, to check how notifications look.
+            _notifier.Show(new PlannedNotification("prayer.test", localizer.T("notify.soon.title", localizer.T("prayer.asr"), 25),
+                localizer.T("notify.at", timeFormatter.ShortTime(clock.Now.AddMinutes(25))), null));
+        }
+
         var renderer = new LabelRenderer(presenter, signal, coordinator, status, [_tray]);
-        _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel]);
+        _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel, notifications]);
 
         _ticker.Start();
         homeAssistant.Start();
