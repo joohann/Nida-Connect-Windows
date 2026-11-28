@@ -26,12 +26,16 @@ internal sealed class DnssdServerDiscovery(DispatcherQueue dispatcher, ILog log)
     private readonly Dictionary<string, DeviceInformation> _devices = [];
     private DeviceWatcher? _watcher;
 
+    /// <summary>How many users want the search: the connect window and home detection for playback.</summary>
+    private int _users;
+
     public event Action? Changed;
 
     public IReadOnlyList<DiscoveredServer> Servers { get; private set; } = [];
 
     public void StartSearching()
     {
+        _users++;
         if (_watcher is not null)
         {
             return;
@@ -52,6 +56,11 @@ internal sealed class DnssdServerDiscovery(DispatcherQueue dispatcher, ILog log)
 
     public void StopSearching()
     {
+        _users = Math.Max(0, _users - 1);
+        if (_users > 0)
+        {
+            return;
+        }
         if (_watcher is { Status: DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted })
         {
             _watcher.Stop();

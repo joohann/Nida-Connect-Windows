@@ -13,6 +13,9 @@ internal interface IPanelView
 
     void Render(PanelState state, string status);
 
+    /// <summary>The sound playing right now with a Stop button, or nothing.</summary>
+    void ShowPlaying(string? text);
+
     /// <summary>Closes the panel when another window has the focus, like the Windows flyouts.</summary>
     void CloseIfInactive();
 }

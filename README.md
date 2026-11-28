@@ -27,6 +27,10 @@ Early skeleton (0.1.0). What works today:
   macOS app's "Icon only" style: Windows 11 offers apps no room for text in the taskbar;
 - Windows notifications at the first and second pre-adhan and at the adhan, with the app's name and the
   gold moon; a click opens the panel. Start the app with `--test-notification` to see a sample;
+- sounds: Nida's pre-adhan jingle and adhan from Home Assistant (`/local/nida/sounds/`), kept locally and
+  played at Nida's volumes when the playback mode says so (by default only away from home, where Home
+  Assistant cannot be heard). Other media pauses through the Windows media controls and resumes after.
+  Opening the panel or Stop in the notification ends the sound. `--test-sound` plays the jingle after 10 s;
 - a panel, opened by clicking the crescent, with the next prayer and its countdown,
   today's five times, the hijri date and where the times come from.
 
@@ -42,7 +46,7 @@ Until the settings window exists, a fixed place can be set by hand in
 }
 ```
 
-Planned next: settings for the notifications, sounds with media pause, the curtain, settings and setup, then updates
+Planned next: settings and setup (style, notifications, playback mode, fixed place), sounds from the Nida library without Home Assistant, the curtain, then updates
 via WinSparkle.
 
 ## Requirements

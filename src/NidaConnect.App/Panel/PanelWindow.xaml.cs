@@ -36,6 +36,7 @@ public sealed partial class PanelWindow : Window, IPanelView
         Title = config.AppName;
         QuitButton.Content = l.T("action.quit", config.AppName);
         HomeAssistantButton.Content = l.T("settings.homeAssistant");
+        StopButton.Content = l.T("action.stop");
         Root.FlowDirection = l.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SystemBackdrop = new DesktopAcrylicBackdrop();
 
@@ -66,6 +67,17 @@ public sealed partial class PanelWindow : Window, IPanelView
         NativeMethods.SetForegroundWindow(_hwnd);
         _openedAt = DateTimeOffset.Now;
     }
+
+    void IPanelView.ShowPlaying(string? text)
+    {
+        PlayingText.Text = text ?? string.Empty;
+        PlayingRow.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>The Stop button next to a playing sound was clicked.</summary>
+    public event Action? StopRequested;
+
+    private void OnStop(object sender, RoutedEventArgs e) => StopRequested?.Invoke();
 
     void IPanelView.CloseIfInactive()
     {

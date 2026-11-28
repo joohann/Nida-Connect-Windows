@@ -1,7 +1,10 @@
 using NidaConnect.App.Common;
+using NidaConnect.Core.Domain;
 using NidaConnect.Core.Labels;
+using NidaConnect.Core.Localization;
 using NidaConnect.Core.Panel;
 using NidaConnect.Core.State;
+using NidaConnect.Core.Sounds;
 using NidaConnect.Core.Time;
 
 namespace NidaConnect.App.Panel;
@@ -12,6 +15,8 @@ internal sealed class PanelController(
     PrayerCoordinator state,
     PrayerSignalTracker signal,
     StatusText status,
+    SoundService sounds,
+    ILocalizer l,
     IClock clock,
     IPanelView view) : ISecondListener
 {
@@ -22,7 +27,8 @@ internal sealed class PanelController(
             return;
         }
         var now = clock.Now;
-        // Opening the panel ends the gold label, as on the Mac.
+        // Opening the panel stops a playing sound and ends the gold label, as on the Mac.
+        sounds.Stop(StopReason.Panel, now);
         signal.Dismiss(state.Day, state.Settings, now);
         view.Open(presenter.Present(state.Day, state.PreAdhan, now), status.Current());
     }
@@ -32,6 +38,9 @@ internal sealed class PanelController(
         if (view.IsOpen)
         {
             view.Render(presenter.Present(state.Day, state.PreAdhan, now), status.Current());
+            view.ShowPlaying(sounds.Playing is { } sound
+                ? l.T(sound.Kind == SoundKind.Adhan ? "playing.adhan" : "playing.preAdhan", l.T(sound.Prayer.LocalizationKey()))
+                : null);
             view.CloseIfInactive();
         }
     }

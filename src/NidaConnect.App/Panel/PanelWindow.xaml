@@ -9,6 +9,14 @@
     <ProgressBar x:Name="Progress" Maximum="1" />
     <TextBlock x:Name="Note" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    <Grid x:Name="PlayingRow" ColumnSpacing="12" Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="PlayingText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="StopButton" Grid.Column="1" Click="OnStop" />
+    </Grid>
     <StackPanel x:Name="Rows" Spacing="2" Margin="0,4,0,4" />
     <TextBlock x:Name="Hijri" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
     <TextBlock x:Name="Status" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"

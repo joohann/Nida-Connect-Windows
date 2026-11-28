@@ -7,6 +7,7 @@ using NidaConnect.App.Label;
 using NidaConnect.App.Location;
 using NidaConnect.App.Notifications;
 using NidaConnect.App.Panel;
+using NidaConnect.App.Sounds;
 using NidaConnect.App.Time;
 using NidaConnect.App.Tray;
 using NidaConnect.Core.Configuration;
@@ -23,6 +24,8 @@ using NidaConnect.Infrastructure.Aladhan;
 using NidaConnect.Infrastructure.Diagnostics;
 using NidaConnect.Infrastructure.HomeAssistant;
 using NidaConnect.Infrastructure.Preferences;
+using NidaConnect.Infrastructure.Sounds;
+using NidaConnect.Core.Sounds;
 
 namespace NidaConnect.App;
 
@@ -35,6 +38,8 @@ public partial class App : Application
     private PanelWindow? _panel;
     private TrayIconView? _tray;
     private WindowsNotifier? _notifier;
+    private WindowsSoundPlayer? _player;
+    private DispatcherQueueTimer? _testTimer;
     private HomeAssistantClient? _homeAssistantClient;
     private ConnectWindow? _connectWindow;
     private DnssdServerDiscovery? _discovery;
@@ -88,14 +93,23 @@ public partial class App : Application
 
         var status = new StatusText(coordinator, preferences, localizer);
 
+        var dispatcher = DispatcherQueue.GetForCurrentThread();
+        _discovery = new DnssdServerDiscovery(dispatcher, log);
+        _player = new WindowsSoundPlayer(dispatcher);
+        var soundFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), config.AppName, "sounds");
+        var sounds = new SoundService(new SoundPlanner(calendar), coordinator, homeAssistant, _discovery,
+            new FileSoundCache(soundFolder, Http, log), _player, new SystemMediaControl(log), log);
+
         _panel = new PanelWindow(config, localizer);
-        var panel = new PanelController(panelPresenter, coordinator, signal, status, clock, _panel);
+        var panel = new PanelController(panelPresenter, coordinator, signal, status, sounds, localizer, clock, _panel);
+        _panel.StopRequested += () => sounds.Stop(StopReason.StopButton, clock.Now);
         _tray = new TrayIconView(config.AppName, panel.Toggle);
         _panel.HomeAssistantRequested += () => ShowConnectWindow(homeAssistant, localizer, status);
 
         var notificationIcon = Path.Combine(dataFolder, "notification-icon.png");
         MoonIcon.SavePng(notificationIcon, System.Drawing.Color.FromArgb(0x3A, 0x2A, 0x05), System.Drawing.Color.FromArgb(0xF8, 0xCB, 0x5B));
-        _notifier = new WindowsNotifier(config.AppName, notificationIcon, DispatcherQueue.GetForCurrentThread(), panel.Toggle, log);
+        _notifier = new WindowsNotifier(config.AppName, notificationIcon, localizer.T("action.stop"), dispatcher, panel.Toggle,
+            () => sounds.Stop(StopReason.Notification, clock.Now), log);
         _notifier.Start();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => _notifier?.Dispose();
         var notifications = new NotificationScheduler(new NotificationPlanner(localizer, timeFormatter, calendar), coordinator, _notifier, log);
@@ -106,8 +120,20 @@ public partial class App : Application
                 localizer.T("notify.at", timeFormatter.ShortTime(clock.Now.AddMinutes(25))), null));
         }
 
+        if (Environment.GetCommandLineArgs().Contains("--test-sound"))
+        {
+            // Plays Nida's pre-adhan jingle after a moment, once the files had time to download, to check the volume.
+            // Kept in a field: a timer that nothing references is collected before it fires.
+            var test = _testTimer = dispatcher.CreateTimer();
+            test.Interval = TimeSpan.FromSeconds(10);
+            test.IsRepeating = false;
+            test.Tick += (_, _) => _ = sounds.PlayAsync(new PlannedSound(Core.Domain.Prayer.Asr, SoundKind.PreAdhan,
+                homeAssistant.Audio.File(SoundCategory.PreAdhanJingle), homeAssistant.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
+            test.Start();
+        }
+
         var renderer = new LabelRenderer(presenter, signal, coordinator, status, [_tray]);
-        _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel, notifications]);
+        _ticker = new SecondTicker(clock, DispatcherQueue.GetForCurrentThread(), [coordinator, renderer, panel, notifications, sounds]);
 
         _ticker.Start();
         homeAssistant.Start();
@@ -121,8 +147,7 @@ public partial class App : Application
     {
         if (_connectWindow is null)
         {
-            _discovery ??= new DnssdServerDiscovery(DispatcherQueue.GetForCurrentThread(), _log!);
-            _connectWindow = new ConnectWindow(connection, _discovery, localizer, status);
+            _connectWindow = new ConnectWindow(connection, _discovery!, localizer, status);
             _connectWindow.Closed += (_, _) => _connectWindow = null;
         }
         _connectWindow.ShowCentered();

@@ -30,6 +30,11 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   loopback port) or a long-lived token, kept encrypted with Windows DPAPI. Follows Nida's sensors and settings
   over the WebSocket API, tries the home address before the external one or Nabu Casa, and reconnects with
   growing pauses. Nida's last day and pre-adhan settings are kept for offline starts.
+- Sounds with Home Assistant: Nida's files are downloaded from /local/nida/sounds/ and kept locally; the
+  pre-adhan jingle and adhan play at Nida's volumes according to the playback mode (away, always, at home,
+  off), with home detected through discovery. Other media pauses through the Windows media controls and
+  resumes after. The panel shows what plays with a Stop button, opening it stops the sound, and the
+  notifications have a Stop button. `--test-sound` plays the jingle after 10 seconds.
 - Away from home: beyond `away.distanceKm` from Nida's location (or Home Assistant's home), the times come from
   Aladhan for where the PC is, with Nida's calculation method; the panel shows the distance. One shared
   location tracker serves both Aladhan uses.

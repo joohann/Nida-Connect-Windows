@@ -12,7 +12,8 @@ namespace NidaConnect.App.Notifications;
 /// gold moon as picture; a click on a notification opens the panel. When Windows turns notifications off for the
 /// app, nothing is shown and the moon and panel still work.
 /// </summary>
-internal sealed class WindowsNotifier(string appName, string iconPath, DispatcherQueue dispatcher, Action onOpen, ILog log)
+internal sealed class WindowsNotifier(string appName, string iconPath, string stopText, DispatcherQueue dispatcher,
+    Action onOpen, Action onStop, ILog log)
     : INotifier, IDisposable
 {
     private bool _registered;
@@ -25,7 +26,11 @@ internal sealed class WindowsNotifier(string appName, string iconPath, Dispatche
             return;
         }
         var manager = AppNotificationManager.Default;
-        manager.NotificationInvoked += (_, _) => dispatcher.TryEnqueue(() => onOpen());
+        manager.NotificationInvoked += (_, args) =>
+        {
+            var stop = args.Arguments.TryGetValue("action", out var action) && action == "stop";
+            dispatcher.TryEnqueue(() => (stop ? onStop : onOpen)());
+        };
         try
         {
             manager.Register(appName, new Uri(iconPath));
@@ -45,11 +50,16 @@ internal sealed class WindowsNotifier(string appName, string iconPath, Dispatche
         {
             return;
         }
-        var toast = new AppNotificationBuilder()
+        var builder = new AppNotificationBuilder()
             .AddArgument("id", notification.Id)
             .AddText(notification.Title)
-            .AddText(notification.Body)
-            .BuildNotification();
+            .AddText(notification.Body);
+        if (notification.Id.StartsWith("prayer.", StringComparison.Ordinal))
+        {
+            // The pre-adhan and adhan may play on this PC: Stop ends the sound, as on the Mac.
+            builder.AddButton(new AppNotificationButton(stopText).AddArgument("action", "stop"));
+        }
+        var toast = builder.BuildNotification();
         // One notification per prayer and kind: a newer one replaces an older one with the same tag.
         toast.Tag = notification.Id;
         toast.Group = "prayer";
