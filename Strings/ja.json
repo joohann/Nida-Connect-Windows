@@ -237,7 +237,7 @@
   "sound.no.body": "PCは時刻と通知のみ表示します。",
   "sound.pre_adhan_jingle": "プレアザーンのジングル",
   "sound.voice": "声",
-  "sound.voiceHelp": "ファジュルのアザーンは声に合わせ、ジングルはあなたの言語のNida音声です。各サウンドは詳細設定で選べます。",
+  "sound.voiceHelp": "ファジュルのアザーンは声に合わせ、ジングルはあなたの言語のNida音声です。各サウンドは設定で選べます。",
   "sound.volume": "{0}の音量",
   "sound.yes": "はい、このPCで",
   "sound.yes.body": "アザーン、ファジュルのアザーン、プレ・アザーンのジングル。",

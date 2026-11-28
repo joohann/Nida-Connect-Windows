@@ -237,7 +237,7 @@
   "sound.no.body": "Le PC affiche seulement les heures et les notifications.",
   "sound.pre_adhan_jingle": "Jingle de pré-adhan",
   "sound.voice": "Voix",
-  "sound.voiceHelp": "L'adhan de Fajr suit la voix, le jingle est la voix Nida dans ta langue. Chaque son se choisit sous Avancé.",
+  "sound.voiceHelp": "L'adhan de Fajr suit la voix, le jingle est la voix Nida dans ta langue. Chaque son se choisit dans les réglages.",
   "sound.volume": "Volume : {0}",
   "sound.yes": "Oui, sur ce PC",
   "sound.yes.body": "Adhan, adhan de Fajr et le jingle du pré-adhan.",

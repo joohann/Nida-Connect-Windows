@@ -1,8 +1,10 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using NidaConnect.Core.Domain;
 using NidaConnect.Core.Localization;
+using NidaConnect.Core.Sounds;
 using NidaConnect.Core.State;
 
 namespace NidaConnect.App.Settings;
@@ -88,5 +90,139 @@ internal static class StandaloneCards
         combo.SelectedIndex = Math.Max(0, Array.IndexOf(Choices, selected));
         combo.SelectionChanged += (_, _) => chosen(Choices[combo.SelectedIndex]);
         return combo;
+    }
+
+    /// <summary>
+    /// The sounds from the Nida library, one card per sound with its choice and volume, and a line about the library
+    /// with a retry when it cannot be reached. Built from what the library has loaded; build again when it changes.
+    /// </summary>
+    public static IEnumerable<FrameworkElement> Sounds(ILocalizer l, StandaloneSoundLibrary library)
+    {
+        ArgumentNullException.ThrowIfNull(l);
+        ArgumentNullException.ThrowIfNull(library);
+        foreach (var category in new[] { SoundCategory.Adhan, SoundCategory.FajrAdhan, SoundCategory.PreAdhanJingle })
+        {
+            var sounds = library.SoundsFor(category);
+            var choices = new List<(string Id, string Label)>();
+            if (category == SoundCategory.PreAdhanJingle)
+            {
+                choices.Add((StandaloneSettings.LanguageJingle, l.T("sound.languageJingle")));
+            }
+            choices.AddRange(sounds.Select(sound => (sound.Id, sound.Label)));
+            var chosen = library.Chosen(category);
+            if (chosen is not null && choices.All(c => c.Id != chosen))
+            {
+                // Before the library loaded, or a sound it no longer has: still show what is chosen.
+                choices.Insert(0, (chosen, library.Label(category)));
+            }
+            var combo = new ComboBox { Width = 240 };
+            foreach (var (_, label) in choices)
+            {
+                combo.Items.Add(label);
+            }
+            combo.SelectedIndex = choices.FindIndex(c => c.Id == chosen);
+            combo.SelectionChanged += (_, _) =>
+            {
+                if (combo.SelectedIndex >= 0 && choices[combo.SelectedIndex].Id != library.Chosen(category))
+                {
+                    library.Choose(category, choices[combo.SelectedIndex].Id);
+                }
+            };
+            var controls = new List<FrameworkElement>();
+            if (library.Failed.Contains(category))
+            {
+                var warning = new FontIcon
+                {
+                    Glyph = "\uE7BA",
+                    FontSize = 16,
+                    Foreground = (Brush)Application.Current.Resources["SystemFillColorCautionBrush"],
+                };
+                ToolTipService.SetToolTip(warning, l.T("library.downloadFailed"));
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(warning, l.T("library.downloadFailed"));
+                controls.Add(warning);
+            }
+            controls.Add(combo);
+            controls.Add(Volume(l, category, library));
+            yield return SettingsCard.Create(category == SoundCategory.PreAdhanJingle ? "\uEA8F" : "\uE767",
+                l.T($"sound.{category.Id()}"), null, SettingsCard.Row([.. controls]));
+        }
+
+        var help = new StackPanel { Spacing = 6 };
+        help.Children.Add(new TextBlock
+        {
+            Text = l.T("library.help"),
+            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+        });
+        if (library.CatalogFailed)
+        {
+            var retry = new Button { Content = l.T("action.retry") };
+            retry.Click += (_, _) => _ = library.LoadAsync();
+            help.Children.Add(SettingsCard.Row(
+                new TextBlock
+                {
+                    Text = l.T("library.failed"),
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = (Brush)Application.Current.Resources["SystemFillColorCautionBrush"],
+                },
+                retry));
+        }
+        yield return new Border { Child = help, Padding = new Thickness(16, 4, 16, 12) };
+    }
+
+    /// <summary>The voice of the adhan with its volume, for the setup; the Fajr adhan follows the voice.</summary>
+    public static Border Voice(ILocalizer l, StandaloneSoundLibrary library)
+    {
+        ArgumentNullException.ThrowIfNull(l);
+        ArgumentNullException.ThrowIfNull(library);
+        var voices = library.SoundsFor(SoundCategory.Adhan);
+        var chosen = library.Chosen(SoundCategory.Adhan);
+        var combo = new ComboBox { Width = 240, IsEnabled = voices.Count > 0 };
+        foreach (var voice in voices)
+        {
+            combo.Items.Add(voice.Label);
+        }
+        if (voices.Count == 0)
+        {
+            combo.Items.Add(library.Label(SoundCategory.Adhan));
+            combo.SelectedIndex = 0;
+        }
+        else
+        {
+            combo.SelectedIndex = voices.ToList().FindIndex(v => v.Id == chosen);
+        }
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (voices.Count > 0 && combo.SelectedIndex >= 0 && voices[combo.SelectedIndex].Id != library.Chosen(SoundCategory.Adhan))
+            {
+                library.ChooseVoice(voices[combo.SelectedIndex]);
+            }
+        };
+        // The voice, its volume and the help sit under the title: next to it they would squeeze the title.
+        var below = new StackPanel { Spacing = 6, Margin = new Thickness(0, 6, 0, 0) };
+        below.Children.Add(SettingsCard.Row(combo, Volume(l, SoundCategory.Adhan, library)));
+        below.Children.Add(new TextBlock
+        {
+            Text = l.T("sound.voiceHelp"),
+            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+        });
+        return SettingsCard.Below("\uE767", l.T("sound.voice"), below);
+    }
+
+    private static StackPanel Volume(ILocalizer l, SoundCategory category, StandaloneSoundLibrary library)
+    {
+        var value = new TextBlock { MinWidth = 36, TextAlignment = TextAlignment.Right };
+        var slider = new Slider { Minimum = 0, Maximum = 100, StepFrequency = 1, Width = 110, Value = library.Volume(category) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(slider, l.T("sound.volume", l.T($"sound.{category.Id()}")));
+        value.Text = $"{(int)slider.Value}%";
+        slider.ValueChanged += (_, e) =>
+        {
+            value.Text = $"{(int)e.NewValue}%";
+            library.SetVolume(category, (int)e.NewValue);
+        };
+        return SettingsCard.Row(slider, value);
     }
 }

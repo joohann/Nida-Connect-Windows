@@ -36,7 +36,7 @@ public sealed class JsonPreferencesStoreTests : IDisposable
             Method = 13,
             ManualPlace = new NamedPlace("Amsterdam", new Coordinate(52.37, 4.9)),
             PreAdhanDisabled = [Prayer.Fajr],
-        };
+        }.WithSound(Core.Sounds.SoundCategory.Adhan, "adhan_day_amer_marei").WithVolume(Core.Sounds.SoundCategory.PreAdhanJingle, 35);
         var day = new PrayerDay(T.Day().Times, new HijriDate(12, 6, 1448, "Lailat-ul-Miraj"));
 
         var endpoints = new NidaConnect.Core.HomeAssistant.HaEndpoints("http://192.168.0.200:8123", null, "https://abc.ui.nabu.casa", "Thuis");

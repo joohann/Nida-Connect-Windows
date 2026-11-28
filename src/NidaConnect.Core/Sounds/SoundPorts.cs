@@ -33,3 +33,17 @@ public interface ISoundCache
     /// <summary>Downloads the files that are not there yet, from Home Assistant's /local/nida/sounds/.</summary>
     Task FetchAsync(IReadOnlyCollection<string> files, ServerAddress server, CancellationToken cancellationToken);
 }
+
+/// <summary>The Nida sound library on the web.</summary>
+public interface ISoundCatalog
+{
+    /// <summary>All sounds in the library; throws when it cannot be reached.</summary>
+    Task<IReadOnlyList<CatalogSound>> LoadAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>Local copies of sounds from the Nida library.</summary>
+public interface ICatalogDownloads
+{
+    /// <summary>Downloads a library sound once and keeps it only when its SHA-256 matches. True when it is there.</summary>
+    Task<bool> FetchAsync(CatalogSound sound, CancellationToken cancellationToken);
+}

@@ -237,7 +237,7 @@
   "sound.no.body": "Bilgisayar yalnızca vakitleri ve bildirimleri gösterir.",
   "sound.pre_adhan_jingle": "Ezan öncesi melodi",
   "sound.voice": "Ses",
-  "sound.voiceHelp": "Sabah ezanı sesi izler, cıngıl kendi dilindeki Nida sesidir. Her sesi ayrı ayrı Gelişmiş altında seçebilirsin.",
+  "sound.voiceHelp": "Sabah ezanı sesi izler, cıngıl kendi dilindeki Nida sesidir. Her sesi ayrı ayrı ayarlardan seçebilirsin.",
   "sound.volume": "{0} ses düzeyi",
   "sound.yes": "Evet, bu bilgisayarda",
   "sound.yes.body": "Ezan, sabah ezanı ve ezan öncesi cıngılı.",

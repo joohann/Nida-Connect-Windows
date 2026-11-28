@@ -34,11 +34,14 @@ public sealed partial class SettingsWindow : Window
     private TextBlock? _notifyPre1;
     private TextBlock? _notifyPre2;
     private StackPanel? _standalone;
+    private StackPanel? _standaloneSounds;
+    private ComboBox? _mode;
+    private ToggleSwitch? _playSounds;
     private StatusText? _status;
     private TextBlock? _sourceHelp;
 
     internal SettingsWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
-        HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, PrayerSignalTracker signal,
+        HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, StandaloneSoundLibrary library, PrayerSignalTracker signal,
         IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain, Action runSetup,
         Action<bool> automaticUpdates, Action checkForUpdates)
     {
@@ -103,11 +106,28 @@ public sealed partial class SettingsWindow : Window
             Update(x => x with { Playback = Modes[mode.SelectedIndex] });
             Refresh();
         };
+        _mode = mode;
         var test = new Button { Content = l.T("action.test") };
         test.Click += (_, _) => _ = sounds.PlayAsync(new PlannedSound(Prayer.Asr, SoundKind.PreAdhan,
-            homeAssistant.Audio.File(SoundCategory.PreAdhanJingle), homeAssistant.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
-        var playbackControls = SettingsCard.Row(test, mode);
+            sounds.Audio.File(SoundCategory.PreAdhanJingle), sounds.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
+        // Without Home Assistant there is no home or away to follow: playing is simply on or off, like on the Mac.
+        _playSounds = SettingsCard.Switch(library.PlaySounds, library.SetPlaySounds);
+        var playbackControls = SettingsCard.Row(test, mode, _playSounds);
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.playback"), null, playbackControls, out _playbackHelp));
+        _standaloneSounds = new StackPanel();
+        Sections.Children.Add(_standaloneSounds);
+        void ShowSounds()
+        {
+            _standaloneSounds.Children.Clear();
+            foreach (var card in StandaloneCards.Sounds(l, library))
+            {
+                _standaloneSounds.Children.Add(card);
+            }
+        }
+        ShowSounds();
+        library.Changed += ShowSounds;
+        Closed += (_, _) => library.Changed -= ShowSounds;
+        _ = library.LoadAsync();
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.pauseMedia"), l.T("settings.pauseMediaHelp"),
             SettingsCard.Switch(s.PauseMedia, on => Update(x => x with { PauseMedia = on }))));
 
@@ -199,7 +219,7 @@ public sealed partial class SettingsWindow : Window
             preAdhan.FirstMinutes, preAdhan.SecondMinutes));
         Set(_notifyPre1, preAdhan.FirstMinutes > 0 ? _l.T("settings.minutes", preAdhan.FirstMinutes) : off);
         Set(_notifyPre2, preAdhan.SecondEnabled ? _l.T("settings.minutes", preAdhan.SecondMinutes) : off);
-        Set(_playbackHelp, _l.T($"playback.{Id(settings.Playback)}.body"));
+        Set(_playbackHelp, standalone ? string.Empty : _l.T($"playback.{Id(settings.Playback)}.body"));
         Set(_sourceHelp, _l.T(settings.Source == PrayerSource.Standalone ? "source.standalone.body" : "source.homeAssistant.body"));
         Set(_homeAssistantStatus, _homeAssistant.IsConfigured && _status is not null
             ? $"{_status.Connection(_homeAssistant.State)} · {_homeAssistant.Server?.Display}"
@@ -207,6 +227,12 @@ public sealed partial class SettingsWindow : Window
         if (_standalone is not null)
         {
             _standalone.Visibility = settings.Source == PrayerSource.Standalone ? Visibility.Visible : Visibility.Collapsed;
+        }
+        if (_standaloneSounds is not null && _mode is not null && _playSounds is not null)
+        {
+            _standaloneSounds.Visibility = standalone ? Visibility.Visible : Visibility.Collapsed;
+            _mode.Visibility = standalone ? Visibility.Collapsed : Visibility.Visible;
+            _playSounds.Visibility = standalone ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 

@@ -11,6 +11,7 @@ using NidaConnect.Core.Domain;
 using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Localization;
 using NidaConnect.Core.Prayers;
+using NidaConnect.Core.Sounds;
 using NidaConnect.Core.Standalone;
 using NidaConnect.Core.State;
 using NidaConnect.Core.Time;
@@ -50,6 +51,7 @@ public sealed partial class SetupWindow : Window
     private readonly IClock _clock;
     private readonly StartupRegistration _startup;
     private readonly Action _openHomeAssistant;
+    private readonly StandaloneSoundLibrary _library;
     private readonly string _iconPath;
     private Step _step = Step.Welcome;
     private bool _launchAtLogin = true;
@@ -57,11 +59,12 @@ public sealed partial class SetupWindow : Window
     private Button? _openLocation;
     private StackPanel? _times;
     private PrayerDay? _shownDay;
+    private StackPanel? _voice;
     private readonly DispatcherTimer _placeTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     internal SetupWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, PrayerClock prayerClock, TimeFormatter time, IClock clock,
-        StartupRegistration startup, Action openHomeAssistant, string iconPath)
+        StartupRegistration startup, Action openHomeAssistant, StandaloneSoundLibrary library, string iconPath)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(l);
@@ -76,6 +79,7 @@ public sealed partial class SetupWindow : Window
         _clock = clock;
         _startup = startup;
         _openHomeAssistant = openHomeAssistant;
+        _library = library;
         _iconPath = iconPath;
         InitializeComponent();
         WindowIcon.Apply(this);
@@ -90,6 +94,7 @@ public sealed partial class SetupWindow : Window
             presenter.IsMinimizable = false;
         }
         homeAssistant.Changed += RefreshConnect;
+        library.Changed += ShowVoice;
         // The times and the location arrive in the background: follow them while the place step shows.
         _placeTimer.Tick += (_, _) => RefreshPlace();
         _placeTimer.Start();
@@ -97,6 +102,7 @@ public sealed partial class SetupWindow : Window
         {
             _placeTimer.Stop();
             homeAssistant.Changed -= RefreshConnect;
+            library.Changed -= ShowVoice;
             preferences.SetupDone = true;
         };
         Show();
@@ -115,12 +121,12 @@ public sealed partial class SetupWindow : Window
     private bool UsesHomeAssistant => _preferences.Settings.Source == PrayerSource.HomeAssistant;
 
     /// <summary>
-    /// The steps for the chosen source: the sound step is for Home Assistant's sounds; without Home Assistant
-    /// the pre-adhan minutes are set here, since there is no Nida to take them from.
+    /// The steps for the chosen source: without Home Assistant the pre-adhan minutes are set here, since there is no
+    /// Nida to take them from, and the sound step chooses the adhan's voice from the Nida library.
     /// </summary>
     private Step[] Steps => UsesHomeAssistant
         ? [Step.Welcome, Step.Source, Step.Connect, Step.Alerts, Step.Sound, Step.Done]
-        : [Step.Welcome, Step.Source, Step.Connect, Step.PreAdhan, Step.Alerts, Step.Done];
+        : [Step.Welcome, Step.Source, Step.Connect, Step.PreAdhan, Step.Alerts, Step.Sound, Step.Done];
 
     private void Show()
     {
@@ -129,6 +135,7 @@ public sealed partial class SetupWindow : Window
         _openLocation = null;
         _times = null;
         _shownDay = null;
+        _voice = null;
         switch (_step)
         {
             case Step.Welcome:
@@ -183,6 +190,17 @@ public sealed partial class SetupWindow : Window
                 Page.Children.Add(SettingsCard.Create("", _l.T("alert.curtain"), _l.T("alert.curtain.body"),
                     SettingsCard.Switch(s.PrayerCurtain, on => Update(x => x with { PrayerCurtain = on }))));
                 break;
+            case Step.Sound when !UsesHomeAssistant:
+                Heading(_l.T("setup.sound.title"), _l.T("setup.sound.body"));
+                Page.Children.Add(Choices(
+                    [(_l.T("sound.yes"), _l.T("sound.yes.body")), (_l.T("sound.no"), _l.T("sound.no.body"))],
+                    _library.PlaySounds ? 0 : 1,
+                    i => _library.SetPlaySounds(i == 0)));
+                _voice = new StackPanel();
+                Page.Children.Add(_voice);
+                ShowVoice();
+                _ = _library.LoadAsync();
+                break;
             case Step.Sound:
                 Heading(_l.T("setup.sound.title"), _l.T("setup.sound.bodyHA"));
                 Page.Children.Add(Choices(
@@ -227,6 +245,21 @@ public sealed partial class SetupWindow : Window
             _connectStatus.Text = _homeAssistant.IsConfigured
                 ? $"{_status.Connection(_homeAssistant.State)} · {_homeAssistant.Server?.Display}"
                 : _l.T("connection.notConfigured");
+        }
+    }
+
+    /// <summary>The adhan's voice from the library, shown again once the library has loaded.</summary>
+    private void ShowVoice()
+    {
+        if (_voice is null)
+        {
+            return;
+        }
+        _voice.Children.Clear();
+        _voice.Children.Add(StandaloneCards.Voice(_l, _library));
+        if (_library.CatalogFailed)
+        {
+            _voice.Children.Add(Caption(_l.T("library.failed")));
         }
     }
 

@@ -10,7 +10,7 @@ namespace NidaConnect.Core.Tests;
 public class SoundServiceTests
 {
     private readonly HomeAssistantConnectionTests.FakeSource _source = new();
-    private readonly MemoryPreferences _preferences = new();
+    private readonly MemoryPreferences _preferences = new() { LastStandaloneDay = T.Day() };
     private readonly Cache _cache = new();
     private readonly Player _player = new();
     private readonly Media _media = new();
@@ -27,7 +27,8 @@ public class SoundServiceTests
         var standalone = new StandaloneDayService(new NoAladhan(), location, _preferences, T.Calendar, T.At(9, 0));
         var away = new AwayFromHome(new NoAladhan(), location, connection, 15, T.Calendar, NullLog.Instance);
         var coordinator = new PrayerCoordinator(_preferences, standalone, connection, away, NullLog.Instance);
-        _sounds = new SoundService(new SoundPlanner(T.Calendar), coordinator, connection, _discovery, _cache, _player, _media, NullLog.Instance);
+        _sounds = new SoundService(new SoundPlanner(T.Calendar), coordinator, connection, _discovery, _cache, _player, _media,
+            new StandaloneSoundLibrary(_preferences, new NoCatalog(), new NoDownloads(), "en", NullLog.Instance), NullLog.Instance);
 
         _source.Raise(new NidaEvent.State(ConnectionState.Connected));
         _source.Raise(new NidaEvent.Route(ServerAddress.Parse("http://192.168.0.200")!));
@@ -112,6 +113,38 @@ public class SoundServiceTests
 
         Assert.Null(_sounds.Playing);
         Assert.False(_media.Paused);
+    }
+
+    [Fact]
+    public void Without_home_assistant_plays_the_sounds_chosen_from_the_library()
+    {
+        _preferences.Settings = new AppSettings { Source = PrayerSource.Standalone, Playback = PlaybackMode.Off };
+
+        Tick(T.At(14, 20, 58), T.At(14, 21, 1));
+
+        Assert.Equal("local/catalog/adhan_day_ahmed_saeed_al_omrany.mp3", _player.Path);
+        Assert.Equal(20, _player.Volume);
+    }
+
+    [Fact]
+    public void Without_home_assistant_the_switch_turns_the_sounds_off()
+    {
+        _preferences.Settings = new AppSettings { Source = PrayerSource.Standalone, Playback = PlaybackMode.Always };
+        _preferences.Standalone = _preferences.Standalone with { PlaySounds = false };
+
+        Tick(T.At(14, 20, 58), T.At(14, 21, 1));
+
+        Assert.Null(_player.Path);
+    }
+
+    private sealed class NoCatalog : ISoundCatalog
+    {
+        public Task<IReadOnlyList<CatalogSound>> LoadAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<CatalogSound>>([]);
+    }
+
+    private sealed class NoDownloads : ICatalogDownloads
+    {
+        public Task<bool> FetchAsync(CatalogSound sound, CancellationToken cancellationToken) => Task.FromResult(false);
     }
 
     private sealed class Cache : ISoundCache

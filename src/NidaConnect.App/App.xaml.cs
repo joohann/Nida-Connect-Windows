@@ -105,8 +105,16 @@ public partial class App : Application
         _discovery = new DnssdServerDiscovery(dispatcher, log);
         _player = new WindowsSoundPlayer(dispatcher);
         var soundFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), config.AppName, "sounds");
+        var soundCache = new FileSoundCache(soundFolder, Http, log);
+        var library = new StandaloneSoundLibrary(preferences, new NidaSoundCatalog(Http, config.Standalone.SoundLibraryUrl), soundCache,
+            localizer.Culture.TwoLetterISOLanguageName, log);
         var sounds = new SoundService(new SoundPlanner(calendar), coordinator, homeAssistant, _discovery,
-            new FileSoundCache(soundFolder, Http, log), _player, new SystemMediaControl(log), log);
+            soundCache, _player, new SystemMediaControl(log), library, log);
+        if (preferences.Settings.Source == Core.Domain.PrayerSource.Standalone)
+        {
+            // Makes sure the chosen library sounds are on the PC, so they also play offline.
+            _ = library.LoadAsync();
+        }
 
         _panel = new PanelWindow(config, localizer);
         var panel = new PanelController(panelPresenter, coordinator, signal, status, sounds, localizer, clock, _panel);
@@ -126,7 +134,7 @@ public partial class App : Application
             if (_setupWindow is null)
             {
                 _setupWindow = new SetupWindow(config, localizer, preferences, coordinator, homeAssistant, status, prayerClock,
-                    timeFormatter, clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), notificationIcon);
+                    timeFormatter, clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), library, notificationIcon);
                 _setupWindow.Closed += (_, _) => _setupWindow = null;
             }
             _setupWindow.ShowCentered();
@@ -136,7 +144,7 @@ public partial class App : Application
         {
             if (_settingsWindow is null)
             {
-                _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, signal,
+                _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, library, signal,
                     clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain, ShowSetup, updater.SetAutomatic, updater.CheckNow);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }
@@ -157,13 +165,13 @@ public partial class App : Application
 
         if (Environment.GetCommandLineArgs().Contains("--test-sound"))
         {
-            // Plays Nida's pre-adhan jingle after a moment, once the files had time to download, to check the volume.
+            // Plays the pre-adhan jingle after a moment, once the files had time to download, to check the volume.
             // Kept in a field: a timer that nothing references is collected before it fires.
             var test = _testTimer = dispatcher.CreateTimer();
             test.Interval = TimeSpan.FromSeconds(10);
             test.IsRepeating = false;
             test.Tick += (_, _) => _ = sounds.PlayAsync(new PlannedSound(Core.Domain.Prayer.Asr, SoundKind.PreAdhan,
-                homeAssistant.Audio.File(SoundCategory.PreAdhanJingle), homeAssistant.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
+                sounds.Audio.File(SoundCategory.PreAdhanJingle), sounds.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
             test.Start();
         }
 

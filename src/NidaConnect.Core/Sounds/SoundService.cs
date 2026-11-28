@@ -15,9 +15,10 @@ public enum StopReason
 }
 
 /// <summary>
-/// Plays Nida's pre-adhan jingle and adhan on this PC, with Nida's files and volumes, when the playback mode says
-/// so: by default only away from home, where Home Assistant's speakers cannot be heard. Other media pauses while
-/// it plays and resumes after. Keeps local copies of the files, so they also play offline.
+/// Plays the pre-adhan jingle and adhan on this PC. With Home Assistant: Nida's files and volumes, when the playback
+/// mode says so (by default only away from home, where Home Assistant's speakers cannot be heard). Without it: the
+/// sounds chosen from the Nida library, when "play on this PC" is on. Other media pauses while it plays and resumes
+/// after. Keeps local copies of the files, so they also play offline.
 /// </summary>
 public sealed class SoundService : ISecondListener
 {
@@ -28,6 +29,7 @@ public sealed class SoundService : ISecondListener
     private readonly ISoundCache _cache;
     private readonly ISoundPlayer _player;
     private readonly IMediaControl _media;
+    private readonly StandaloneSoundLibrary _library;
     private readonly ILog _log;
     private DateTimeOffset? _last;
     private DateTimeOffset _started;
@@ -36,7 +38,7 @@ public sealed class SoundService : ISecondListener
     private string? _fetchedKey;
 
     public SoundService(SoundPlanner planner, PrayerCoordinator state, HomeAssistantConnection homeAssistant,
-        IServerDiscovery discovery, ISoundCache cache, ISoundPlayer player, IMediaControl media, ILog log)
+        IServerDiscovery discovery, ISoundCache cache, ISoundPlayer player, IMediaControl media, StandaloneSoundLibrary library, ILog log)
     {
         ArgumentNullException.ThrowIfNull(homeAssistant);
         ArgumentNullException.ThrowIfNull(player);
@@ -47,6 +49,7 @@ public sealed class SoundService : ISecondListener
         _cache = cache;
         _player = player;
         _media = media;
+        _library = library;
         _log = log;
         player.Finished += OnFinished;
         homeAssistant.Changed += FetchFiles;
@@ -62,25 +65,32 @@ public sealed class SoundService : ISecondListener
     public bool OnHomeNetwork =>
         _homeAssistant.Endpoints.LocationName is { } name && _discovery.Servers.Any(s => s.Name == name);
 
-    public bool PlaysHere => _state.UsesHomeAssistant
-        && PlaybackPolicy.PlaysHere(_state.Settings, _homeAssistant.RouteKind, OnHomeNetwork, standalonePlays: false);
+    public bool PlaysHere => (_state.UsesHomeAssistant || Standalone)
+        && PlaybackPolicy.PlaysHere(_state.Settings, _homeAssistant.RouteKind, OnHomeNetwork, standalonePlays: _library.PlaySounds);
+
+    /// <summary>The sounds that play: Nida's with Home Assistant, the ones chosen from the library without it.</summary>
+    public NidaAudioSettings Audio => Standalone ? _library.Audio : _homeAssistant.Audio;
+
+    private bool Standalone => _state.Settings.Source == PrayerSource.Standalone;
 
     public void OnSecond(DateTimeOffset now)
     {
         KeepSearchingWhileNeeded();
         var last = _last;
         _last = now;
-        if (last is not { } previous || !_state.UsesHomeAssistant)
+        if (last is not { } previous || !(_state.UsesHomeAssistant || Standalone))
         {
             return;
         }
-        if (_planner.Due(previous, now, _state.Day, _state.PreAdhan, _homeAssistant.Audio) is not { } sound)
+        if (_planner.Due(previous, now, _state.Day, _state.PreAdhan, Audio) is not { } sound)
         {
             return;
         }
         if (!PlaysHere)
         {
-            _log.Info($"sound: not played ({_state.Settings.Playback} mode, {(PlaybackPolicy.IsAwayFromHome(_homeAssistant.RouteKind, OnHomeNetwork) ? "away" : "at home")})");
+            _log.Info(Standalone
+                ? "sound: not played (play on this PC is off)"
+                : $"sound: not played ({_state.Settings.Playback} mode, {(PlaybackPolicy.IsAwayFromHome(_homeAssistant.RouteKind, OnHomeNetwork) ? "away" : "at home")})");
             return;
         }
         _ = PlayAsync(sound, now);
