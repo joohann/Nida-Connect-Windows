@@ -14,6 +14,7 @@ public sealed class PrayerCoordinator(
     IPreferencesStore preferences,
     StandaloneDayService standalone,
     HomeAssistantConnection homeAssistant,
+    AwayFromHome away,
     ILog log) : IPrayerState, ISecondListener
 {
     /// <summary>How often the times are checked; a fetch only happens when the day or place changed.</summary>
@@ -28,7 +29,17 @@ public sealed class PrayerCoordinator(
     /// <summary>True when the times come from Nida in Home Assistant.</summary>
     public bool UsesHomeAssistant => homeAssistant.IsConfigured && preferences.Settings.Source == PrayerSource.HomeAssistant;
 
-    public PrayerDay Day => UsesHomeAssistant && !homeAssistant.Day.Times.IsEmpty ? homeAssistant.Day : standalone.Day;
+    /// <summary>
+    /// With Home Assistant: the times for where the PC is when it is away from home, otherwise Nida's. Aladhan's own
+    /// times fill in until Nida answers.
+    /// </summary>
+    public PrayerDay Day => !UsesHomeAssistant ? standalone.Day
+        : away.Away is not null && away.Day.IsComplete ? away.Day
+        : !homeAssistant.Day.Times.IsEmpty ? homeAssistant.Day
+        : standalone.Day;
+
+    /// <summary>Set while the PC is away from home and uses times for where it is.</summary>
+    public AwayPlace? Away => UsesHomeAssistant ? away.Away : null;
 
     public PreAdhanSettings PreAdhan => UsesHomeAssistant ? homeAssistant.PreAdhan : preferences.Standalone.PreAdhan;
 
@@ -53,19 +64,25 @@ public sealed class PrayerCoordinator(
             return;
         }
         _lastCheck = now;
-        // Aladhan only fills in while Nida has no times, so the location is not asked for without need.
+        // Aladhan only fills in while Nida has no times; away from home it gives the times for where the PC is.
         if (!UsesHomeAssistant || homeAssistant.Day.Times.IsEmpty)
         {
             _ = RefreshAsync(now);
         }
+        if (UsesHomeAssistant)
+        {
+            _ = Guard(() => away.RefreshAsync(now));
+        }
     }
 
     /// <summary>The outer edge of the background work: anything unexpected is logged instead of lost.</summary>
-    private async Task RefreshAsync(DateTimeOffset now)
+    private Task RefreshAsync(DateTimeOffset now) => Guard(() => standalone.RefreshAsync(now));
+
+    private async Task Guard(Func<Task> work)
     {
         try
         {
-            await standalone.RefreshAsync(now).ConfigureAwait(true);
+            await work().ConfigureAwait(true);
         }
 #pragma warning disable CA1031 // Top-level boundary of fire-and-forget work: log every failure.
         catch (Exception e)

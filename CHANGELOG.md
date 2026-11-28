@@ -30,6 +30,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   loopback port) or a long-lived token, kept encrypted with Windows DPAPI. Follows Nida's sensors and settings
   over the WebSocket API, tries the home address before the external one or Nabu Casa, and reconnects with
   growing pauses. Nida's last day and pre-adhan settings are kept for offline starts.
+- Away from home: beyond `away.distanceKm` from Nida's location (or Home Assistant's home), the times come from
+  Aladhan for where the PC is, with Nida's calculation method; the panel shows the distance. One shared
+  location tracker serves both Aladhan uses.
 - Discovery of Home Assistant on the local network through Windows' DNS-SD support, shown as a list with the
   Home Assistant logo; the address field only appears when needed.
 - Connect window with a clear status bar, opened at first start and from the panel.

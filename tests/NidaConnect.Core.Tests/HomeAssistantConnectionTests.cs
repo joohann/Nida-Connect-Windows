@@ -114,9 +114,10 @@ public class HomeAssistantConnectionTests
     [Fact]
     public void Coordinator_uses_nidas_times_once_signed_in()
     {
-        var standalone = new StandaloneDayService(new NoAladhan(), new NoLocation(), _preferences, T.Calendar, T.At(9, 0));
+        var standalone = new StandaloneDayService(new NoAladhan(), new LocationTracker(new NoLocation(), NullLog.Instance), _preferences, T.Calendar, T.At(9, 0));
         var connection = Connection();
-        var coordinator = new PrayerCoordinator(_preferences, standalone, connection, NullLog.Instance);
+        var away = new AwayFromHome(new NoAladhan(), new LocationTracker(new NoLocation(), NullLog.Instance), connection, 15, T.Calendar, NullLog.Instance);
+        var coordinator = new PrayerCoordinator(_preferences, standalone, connection, away, NullLog.Instance);
         Assert.False(coordinator.UsesHomeAssistant);
         Assert.Equal(_preferences.Standalone.PreAdhan, coordinator.PreAdhan);
 
@@ -129,7 +130,7 @@ public class HomeAssistantConnectionTests
         Assert.Equal(T.PreAdhan(first: 15), coordinator.PreAdhan);
     }
 
-    private sealed class FakeSource : INidaSource
+    internal sealed class FakeSource : INidaSource
     {
         public event Action<NidaEvent>? Changed;
 
@@ -152,7 +153,7 @@ public class HomeAssistantConnectionTests
         public void Raise(NidaEvent e) => Changed?.Invoke(e);
     }
 
-    private sealed class MemoryCredentials : ICredentialStore
+    internal sealed class MemoryCredentials : ICredentialStore
     {
         public HaCredential? Stored { get; private set; }
 
@@ -163,13 +164,13 @@ public class HomeAssistantConnectionTests
         public void Delete() => Stored = null;
     }
 
-    private sealed class FakeSignIn : ISignInFlow
+    internal sealed class FakeSignIn : ISignInFlow
     {
         public Task<SignInResult> RunAsync(ServerAddress server, Action<Uri> openBrowser, CancellationToken cancellationToken) =>
             Task.FromResult(new SignInResult(new HaCredential.OAuth("refresh", "http://127.0.0.1:47815/"), "access", T.At(10, 0)));
     }
 
-    private sealed class FakeAuth : IAccessTokenProvider
+    internal sealed class FakeAuth : IAccessTokenProvider
     {
         public bool CanRefresh => false;
 

@@ -8,7 +8,10 @@ namespace NidaConnect.App.Common;
 /// <summary>One line about where the times come from, or why they are missing.</summary>
 internal sealed class StatusText(PrayerCoordinator state, IPreferencesStore preferences, ILocalizer l)
 {
-    public string Current() => state.UsesHomeAssistant ? Connection(state.Connection) : Standalone(state.Status);
+    public string Current() => !state.UsesHomeAssistant ? Standalone(state.Status)
+        : state.Away is { } away && state.Connection == ConnectionState.Connected
+            ? l.T("location.timesFor", l.T("location.away", l.T("location.here"), (int)Math.Round(away.DistanceKm)))
+            : Connection(state.Connection);
 
     public string Connection(ConnectionState connection) => connection switch
     {

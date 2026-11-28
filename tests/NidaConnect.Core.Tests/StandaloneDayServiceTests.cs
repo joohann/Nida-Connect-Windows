@@ -1,3 +1,4 @@
+using NidaConnect.Core.Diagnostics;
 using NidaConnect.Core.Domain;
 using NidaConnect.Core.Standalone;
 
@@ -12,7 +13,7 @@ public class StandaloneDayServiceTests
     private readonly MemoryPreferences _preferences = new();
 
     private StandaloneDayService Service(DateTimeOffset? now = null) =>
-        new(_aladhan, _location, _preferences, T.Calendar, now ?? T.At(9, 0));
+        new(_aladhan, new LocationTracker(_location, NullLog.Instance), _preferences, T.Calendar, now ?? T.At(9, 0));
 
     [Fact]
     public async Task Fetches_once_per_day_and_keeps_the_day_for_offline_starts()

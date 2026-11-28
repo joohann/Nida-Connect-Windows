@@ -17,7 +17,9 @@ Early skeleton (0.1.0). What works today:
 - the language files in 10 languages, with English as the source;
 - Home Assistant: the app finds Home Assistant on the network, signs in through Home Assistant's own
   login page in the browser (or with a long-lived access token, stored encrypted for your Windows account)
-  and follows Nida's prayer sensors and pre-adhan settings live, reconnecting by itself;
+  and follows Nida's prayer sensors and pre-adhan settings live, reconnecting by itself. More than
+  `away.distanceKm` (15 km) from Nida's location, the times follow where the PC is, calculated with Nida's
+  method; pre-adhan settings stay Nida's;
 - prayer times without Home Assistant, or until Nida answers: Aladhan's times for the PC's location (Windows location) or a
   fixed place, fetched once per day and kept for offline starts;
 - a crescent in the notification area, ticking with the system clock: the taskbar's colour, orange and red
@@ -40,7 +42,7 @@ Until the settings window exists, a fixed place can be set by hand in
 }
 ```
 
-Planned next: own times when far from home, settings for the notifications, sounds with media pause, the curtain, settings and setup, then updates
+Planned next: settings for the notifications, sounds with media pause, the curtain, settings and setup, then updates
 via WinSparkle.
 
 ## Requirements

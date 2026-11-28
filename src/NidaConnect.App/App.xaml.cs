@@ -67,8 +67,10 @@ public partial class App : Application
         var panelPresenter = new PanelPresenter(prayerClock, timeFormatter, new HijriFormatter(localizer), localizer);
         var signal = new PrayerSignalTracker(prayerClock);
 
-        var standalone = new StandaloneDayService(new AladhanHttpClient(Http, config.Away.AladhanUrl),
-            new WindowsLocationProvider(), preferences, calendar, clock.Now, log);
+        var location = new LocationTracker(new WindowsLocationProvider(), log);
+        var aladhan = new AladhanHttpClient(Http, config.Away.AladhanUrl);
+        var standalone = new StandaloneDayService(aladhan,
+            location, preferences, calendar, clock.Now, log);
         var tokenApi = new TokenApi(Http);
         var page = CallbackPage.Load(Path.Combine(root, "Assets", "login-callback.html"), localizer, config.AppName);
         _homeAssistantClient = new HomeAssistantClient(config.HomeAssistant.IntegrationDomain,
@@ -81,7 +83,8 @@ public partial class App : Application
             (credential, seed) => new HomeAssistantAuth(credential, tokenApi, () => clock.Now, seed),
             (server, credential) => credential is HaCredential.OAuth o ? tokenApi.RevokeAsync(server, o.RefreshToken) : Task.CompletedTask,
             calendar, clock.Now, log);
-        var coordinator = new PrayerCoordinator(preferences, standalone, homeAssistant, log);
+        var away = new AwayFromHome(aladhan, location, homeAssistant, config.Away.DistanceKm, calendar, log);
+        var coordinator = new PrayerCoordinator(preferences, standalone, homeAssistant, away, log);
 
         var status = new StatusText(coordinator, preferences, localizer);
 

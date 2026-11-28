@@ -14,22 +14,18 @@ public sealed class StandaloneDayService
 {
     public const double RefetchKm = 5;
     public static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(1);
-    public static readonly TimeSpan LocationEvery = TimeSpan.FromMinutes(10);
 
     private readonly IAladhanClient _aladhan;
-    private readonly ILocationProvider _location;
+    private readonly LocationTracker _location;
     private readonly IPreferencesStore _preferences;
     private readonly LocalCalendar _calendar;
     private readonly ILog _log;
 
     private (DateOnly Date, Coordinate Place, int Method)? _fetchedFor;
     private DateTimeOffset? _lastFailure;
-    private DateTimeOffset? _nextLocationCheck;
-    private Coordinate? _here;
     private bool _busy;
-    private LocationStatus _locationStatus = LocationStatus.Unknown;
 
-    public StandaloneDayService(IAladhanClient aladhan, ILocationProvider location, IPreferencesStore preferences,
+    public StandaloneDayService(IAladhanClient aladhan, LocationTracker location, IPreferencesStore preferences,
         LocalCalendar calendar, DateTimeOffset now, ILog? log = null)
     {
         _log = log ?? NullLog.Instance;
@@ -59,12 +55,12 @@ public sealed class StandaloneDayService
         try
         {
             var settings = _preferences.Standalone;
-            var place = settings.ManualPlace?.Coordinate ?? await HereAsync(now, cancellationToken).ConfigureAwait(true);
+            var place = settings.ManualPlace?.Coordinate ?? await _location.CurrentAsync(now, cancellationToken).ConfigureAwait(true);
             if (place is not { } at)
             {
                 if (!Day.IsComplete)
                 {
-                    Status = _locationStatus == LocationStatus.Denied ? StandaloneStatus.LocationDenied : StandaloneStatus.NoLocation;
+                    Status = _location.Status == LocationStatus.Denied ? StandaloneStatus.LocationDenied : StandaloneStatus.NoLocation;
                 }
                 return;
             }
@@ -103,29 +99,5 @@ public sealed class StandaloneDayService
         {
             _busy = false;
         }
-    }
-
-    /// <summary>
-    /// The PC's location, asked at most every <see cref="LocationEvery"/>, or after <see cref="RetryAfter"/>
-    /// while Windows has not given one; the last known one in between.
-    /// </summary>
-    private async Task<Coordinate?> HereAsync(DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        if (_nextLocationCheck is { } next && now < next)
-        {
-            return _here;
-        }
-        var fix = await _location.CurrentAsync(cancellationToken).ConfigureAwait(true);
-        _nextLocationCheck = now + (fix.Place is null ? RetryAfter : LocationEvery);
-        if (fix.Status != _locationStatus || fix.Place is null)
-        {
-            _log.Info($"location: {fix.Status}, {(fix.Place is null ? "no position" : "position known")}");
-        }
-        _locationStatus = fix.Status;
-        if (fix.Place is { } place)
-        {
-            _here = place;
-        }
-        return _here;
     }
 }
