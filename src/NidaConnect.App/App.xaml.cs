@@ -46,6 +46,7 @@ public partial class App : Application
     private WindowsNotifier? _notifier;
     private WinSparkleUpdater? _updater;
     private WindowsSoundPlayer? _player;
+    private TrayPromotion? _trayPromotion;
     private DispatcherQueueTimer? _testTimer;
     private HomeAssistantClient? _homeAssistantClient;
     private ConnectWindow? _connectWindow;
@@ -123,6 +124,8 @@ public partial class App : Application
         _panel.StopRequested += () => sounds.Stop(StopReason.StopButton, clock.Now);
         _panel.RefreshRequested += panel.Refresh;
         _tray = new TrayIconView(config.AppName, panel.Toggle);
+        _trayPromotion = new TrayPromotion(Environment.ProcessPath ?? Path.Combine(root, config.ExecutableName + ".exe"), dispatcher, log);
+        _trayPromotion.Start();
         var curtain = new CurtainPresenter(new CurtainController(), coordinator, localizer, timeFormatter, dispatcher, log);
         void PreviewCurtain() => curtain.Preview(prayerClock.Upcoming(coordinator.Day, coordinator.PreAdhan, clock.Now)?.Prayer ?? Core.Domain.Prayer.Dhuhr, clock.Now);
         var notificationIcon = WindowIcon.Picture;

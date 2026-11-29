@@ -189,6 +189,15 @@ public sealed partial class SettingsWindow : Window
         setup.Click += (_, _) => runSetup();
         Sections.Children.Add(SettingsCard.Create("\uE82F", l.T("settings.runSetup"), null, setup));
         // Quitting lives in the settings, as on the Mac; the panel stays for the prayers.
+        // Installed with the installer: uninstalling from here too, besides Windows' list of installed apps.
+        var uninstaller = Path.Combine(AppContext.BaseDirectory, "unins000.exe");
+        if (File.Exists(uninstaller))
+        {
+            var uninstall = new Button { Content = l.T("action.uninstall") };
+            uninstall.Click += (_, _) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uninstaller) { UseShellExecute = true });
+            Sections.Children.Add(SettingsCard.Create("\uE74D", l.T("settings.uninstall", config.AppName), l.T("settings.uninstallHelp"), uninstall));
+        }
+
         var quit = new Button { Content = l.T("action.quit", config.AppName) };
         quit.Click += (_, _) => Application.Current.Exit();
         Sections.Children.Add(SettingsCard.Create("\uE7E8", l.T("action.quit", config.AppName), null, quit));

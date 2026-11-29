@@ -2,6 +2,20 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Uninstalling from the settings ("Uninstall Nida Connect"), besides Windows' list of installed apps.
+- Uninstalling stops the app, removes "Open at login" and asks whether to also remove the settings, the Home
+  Assistant sign-in and the downloaded sounds (kept by default and on a silent uninstall).
+
+### Changed
+
+- The icon shows next to the clock after installing instead of behind the "^", unless you chose otherwise in the
+  taskbar settings.
+- The installer lists the app as "Nida Connect" in Windows' installed apps.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

@@ -14,6 +14,7 @@ cd "$(dirname "$0")/.."
 source scripts/lib.sh
 
 : "${NIDA_VM:?Set NIDA_VM to the name of the Parallels Windows VM}"
+prlctl status "$NIDA_VM" 2>/dev/null | grep -q " running" || { echo "The VM \"$NIDA_VM\" is not running: start it first." >&2; exit 1; }
 NIDA_SHARE_LOCAL=${NIDA_SHARE_LOCAL:-$HOME/Desktop/Nida-Connect-Windows}
 NIDA_SHARE_UNC=${NIDA_SHARE_UNC:-'\\Mac\Home\Desktop\Nida-Connect-Windows'}
 NIDA_VM_DIR=${NIDA_VM_DIR:-'C:\dev\Nida-Connect-Windows'}
