@@ -1,9 +1,10 @@
-; Installer for one architecture. Every name and number comes from config.json through scripts/release.sh:
+; Installer for one architecture. Every name and number comes from config.json, through the release workflow
+; (.github/workflows/release.yml) or scripts/build-vm.sh:
 ;   ISCC /DAppName=... /DAppId=... /DExeName=... /DVersion=... /DArch=x64|arm64 /DSource=<publish dir> NidaConnect.iss
 ; Installs for the current user only, so no administrator rights are needed; WinSparkle runs it for updates.
 
 #ifndef AppName
-  #error AppName is missing: run scripts/release.sh
+  #error AppName is missing: build through the release workflow or scripts/build-vm.sh
 #endif
 
 [Setup]

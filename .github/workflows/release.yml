@@ -1,0 +1,81 @@
+# Builds the installers for x64 and ARM64 when a version tag (v<version>) is pushed, and puts them in a draft
+# GitHub release. Nothing is published here: scripts/release.sh on the Mac downloads the installers, signs them
+# for updates with the key that stays in the macOS Keychain and writes the appcast; scripts/publish.sh then
+# publishes the release and pushes the appcast.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag to build, such as v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  installers:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Read config.json
+        shell: pwsh
+        run: |
+          $c = Get-Content config.json -Raw | ConvertFrom-Json
+          if ("v$($c.version)" -ne $env:TAG) { throw "Tag $env:TAG does not match version $($c.version) in config.json." }
+          "APP_NAME=$($c.appName)", "APP_ID=$($c.appId)", "EXE=$($c.executableName)", "VERSION=$($c.version)",
+            "REPOSITORY=$($c.repository)" | Add-Content $env:GITHUB_ENV
+
+      - name: Test
+        run: dotnet test tests/NidaConnect.Core.Tests -c Release -nologo
+
+      - name: Find Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup is not available." }
+          "ISCC=$iscc" | Add-Content $env:GITHUB_ENV
+
+      - name: Build the installers
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/installer | Out-Null
+          foreach ($arch in 'x64', 'arm64') {
+            $platform = if ($arch -eq 'arm64') { 'ARM64' } else { 'x64' }
+            dotnet publish src/NidaConnect.App -c Release -p:Platform=$platform -r "win-$arch" --self-contained `
+              -o "artifacts/publish/$arch" -nologo
+            if ($LASTEXITCODE -ne 0) { throw "Publish failed for $arch." }
+            & $env:ISCC /Q "/DAppName=$env:APP_NAME" "/DAppId=$env:APP_ID" "/DExeName=$env:EXE" "/DVersion=$env:VERSION" `
+              "/DArch=$arch" "/DRepository=$env:REPOSITORY" "/DSource=$PWD\artifacts\publish\$arch" `
+              "/DOutputDir=$PWD\artifacts\installer" "/DIconFile=$PWD\src\NidaConnect.App\Assets\AppIcon.ico" installer\NidaConnect.iss
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed for $arch." }
+          }
+          Get-ChildItem artifacts/installer | Format-Table Name, Length
+
+      - name: Put them in a draft release
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem artifacts/installer/*.exe | ForEach-Object FullName
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            $draft = gh release view $env:TAG --json isDraft --jq .isDraft
+            if ($draft -ne 'true') { throw "Release $env:TAG is already published; not replacing its files." }
+            gh release upload $env:TAG @files --clobber
+          } else {
+            gh release create $env:TAG @files --draft --title "$env:APP_NAME $env:VERSION" `
+              --notes "Built by GitHub Actions; signed and published from the Mac with scripts/release.sh and scripts/publish.sh."
+          }

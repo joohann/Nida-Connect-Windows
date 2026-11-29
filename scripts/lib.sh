@@ -14,6 +14,11 @@ expand() {
   printf '%s' "$s"
 }
 
+# Prints the CHANGELOG.md section for a version ("## [1.2.3] - date" or "## 1.2.3"), without its heading.
+changelog_section() {
+  awk -v v="$1" 'index($0, "## [" v "]") == 1 || $0 == "## " v {on=1; next} /^## / {on=0} on' CHANGELOG.md
+}
+
 # Downloads the pinned Sparkle release once (for its sign_update tool), checks its SHA-256 and prints the folder.
 sparkle_dir() {
   local version sha dir archive

@@ -86,17 +86,37 @@ Quit from the panel.
 
 ## Release
 
-Releases are built from a Mac with a Parallels Windows VM, like the macOS app's own scripts:
+GitHub builds the installers; this Mac signs them for updates, so the update key never leaves the macOS Keychain.
 
-```sh
-NIDA_VM="<Parallels VM name>" scripts/release.sh
-```
+1. Set the new `version` in `config.json`, give `CHANGELOG.md` a `## [<version>] - <date>` section, commit and
+   push, then push the tag:
 
-The script mirrors the repository into the VM, publishes the app self-contained for x64 and ARM64, builds a
-per-user installer for each with [Inno Setup](https://jrsoftware.org/isinfo.php) (no administrator rights
-needed), signs both with the EdDSA update key from the macOS Keychain (account `update.keyAccount`) and writes
-`appcast.xml`. Publish the GitHub release with both installers first, then push `appcast.xml`. The app checks
-for updates with [WinSparkle](https://winsparkle.org). `--no-appcast` builds the installers only.
+   ```sh
+   git tag v<version> && git push origin v<version>
+   ```
+
+   The release workflow (`.github/workflows/release.yml`) tests the logic, publishes the app self-contained for x64
+   and ARM64, builds a per-user installer for each with [Inno Setup](https://jrsoftware.org/isinfo.php) (no
+   administrator rights needed) and puts both in a draft GitHub release.
+
+2. Sign them and write `appcast.xml`, with the EdDSA key from the Keychain (account `update.keyAccount`):
+
+   ```sh
+   scripts/release.sh
+   ```
+
+3. Publish:
+
+   ```sh
+   scripts/publish.sh
+   ```
+
+   It checks that the draft holds exactly the signed installers, publishes the release with the version's notes from
+   `CHANGELOG.md`, checks that the downloads work, and only then commits and pushes `appcast.xml`. The app checks for
+   updates with [WinSparkle](https://winsparkle.org) once a day.
+
+Without GitHub, `NIDA_VM="<Parallels VM name>" scripts/build-vm.sh` builds the installers in a Windows VM; sign them
+with `scripts/release.sh --local`.
 
 The installers are not code-signed yet, so Windows SmartScreen warns once.
 
@@ -114,7 +134,10 @@ dotnet test tests/NidaConnect.Core.Tests
 | --- | --- |
 | `config.json` | Central config: product name, executable name, version, URLs. Read by MSBuild and the app. |
 | `Strings/<lang>.json` | One flat file per language. `en.json` is the source; missing or empty keys fall back to English. |
-| `scripts/release.sh` | Builds the installers in the VM, signs them and writes the appcast. |
+| `.github/workflows/release.yml` | Builds both installers for a version tag into a draft GitHub release. |
+| `scripts/release.sh` | Signs the installers on the Mac and writes the appcast. |
+| `scripts/publish.sh` | Publishes the release, then pushes the appcast. |
+| `scripts/build-vm.sh` | Builds the installers in a Parallels Windows VM instead of on GitHub. |
 | `installer/NidaConnect.iss` | The Inno Setup installer for one architecture. |
 | `scripts/i18n.ps1` | Reports missing keys, creates an empty language file, or adds missing keys empty. |
 | `src/NidaConnect.Core` | Platform-free logic: value objects, prayer clock, label presenter, planners, localizer, config. |
