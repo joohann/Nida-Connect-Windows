@@ -104,6 +104,7 @@
   "place.needsPermission": "Erlaube den Standort oder wähle einen Ort.",
   "place.noResults": "Keine Orte gefunden.",
   "place.search": "Suchen",
+  "place.searchFailed": "Die Ortssuche ist nicht erreichbar. Versuche es später erneut.",
   "place.searchPlaceholder": "Stadt oder Ort",
   "playback.always": "Immer",
   "playback.always.body": "Auch zu Hause, neben Home Assistant.",

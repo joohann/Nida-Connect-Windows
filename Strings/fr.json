@@ -104,6 +104,7 @@
   "place.needsPermission": "Autorisez la localisation ou choisissez un lieu.",
   "place.noResults": "Aucun lieu trouvé.",
   "place.search": "Rechercher",
+  "place.searchFailed": "La recherche de lieux est injoignable. Réessaie plus tard.",
   "place.searchPlaceholder": "Ville ou lieu",
   "playback.always": "Toujours",
   "playback.always.body": "Aussi à la maison, en plus de Home Assistant.",

@@ -104,6 +104,7 @@
   "place.needsPermission": "Sta locatie toe, of kies een plaats.",
   "place.noResults": "Geen plaatsen gevonden.",
   "place.search": "Zoek",
+  "place.searchFailed": "Het zoeken naar plaatsen lukt nu niet. Probeer het later opnieuw.",
   "place.searchPlaceholder": "Stad of plaats",
   "playback.always": "Altijd",
   "playback.always.body": "Ook thuis, naast Home Assistant.",

@@ -16,7 +16,8 @@
     "aladhanUrl": "https://api.aladhan.com/v1"
   },
   "standalone": {
-    "soundLibraryUrl": "https://nida.majikan.nl/sounds"
+    "soundLibraryUrl": "https://nida.majikan.nl/sounds",
+    "placeSearchUrl": "https://geocoding-api.open-meteo.com/v1/search"
   },
   "update": {
     "feedUrl": "https://raw.githubusercontent.com/{repository}/main/appcast.xml",

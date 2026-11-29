@@ -104,6 +104,7 @@
   "place.needsPermission": "Konuma izin ver veya bir yer seç.",
   "place.noResults": "Yer bulunamadı.",
   "place.search": "Ara",
+  "place.searchFailed": "Yer araması şu anda kullanılamıyor. Daha sonra tekrar dene.",
   "place.searchPlaceholder": "Şehir veya yer",
   "playback.always": "Her zaman",
   "playback.always.body": "Evde de, Home Assistant ile birlikte.",

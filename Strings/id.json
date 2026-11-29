@@ -104,6 +104,7 @@
   "place.needsPermission": "Izinkan lokasi, atau pilih tempat.",
   "place.noResults": "Tempat tidak ditemukan.",
   "place.search": "Cari",
+  "place.searchFailed": "Pencarian tempat tidak dapat dijangkau. Coba lagi nanti.",
   "place.searchPlaceholder": "Kota atau tempat",
   "playback.always": "Selalu",
   "playback.always.body": "Juga di rumah, bersama Home Assistant.",

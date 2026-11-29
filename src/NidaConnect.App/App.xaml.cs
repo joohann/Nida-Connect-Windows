@@ -29,6 +29,7 @@ using NidaConnect.Infrastructure.Aladhan;
 using NidaConnect.Infrastructure.Diagnostics;
 using NidaConnect.Infrastructure.HomeAssistant;
 using NidaConnect.Infrastructure.Preferences;
+using NidaConnect.Infrastructure.Places;
 using NidaConnect.Infrastructure.Sounds;
 using NidaConnect.Core.Sounds;
 
@@ -108,6 +109,7 @@ public partial class App : Application
         var soundCache = new FileSoundCache(soundFolder, Http, log);
         var library = new StandaloneSoundLibrary(preferences, new NidaSoundCatalog(Http, config.Standalone.SoundLibraryUrl), soundCache,
             localizer.Culture.TwoLetterISOLanguageName, log);
+        var placeSearch = new OpenMeteoPlaceSearch(Http, config.Standalone.PlaceSearchUrl);
         var sounds = new SoundService(new SoundPlanner(calendar), coordinator, homeAssistant, _discovery,
             soundCache, _player, new SystemMediaControl(log), library, log);
         if (preferences.Settings.Source == Core.Domain.PrayerSource.Standalone)
@@ -135,7 +137,7 @@ public partial class App : Application
             {
                 _setupWindow = new SetupWindow(config, localizer, preferences, coordinator, homeAssistant, status, prayerClock,
                     timeFormatter, clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), library,
-                    new SoundPreview(sounds, clock), notificationIcon);
+                    new SoundPreview(sounds, clock), placeSearch, log, notificationIcon);
                 _setupWindow.Closed += (_, _) => _setupWindow = null;
             }
             _setupWindow.ShowCentered();
@@ -145,7 +147,7 @@ public partial class App : Application
         {
             if (_settingsWindow is null)
             {
-                _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, library, signal,
+                _settingsWindow = new SettingsWindow(config, localizer, preferences, coordinator, homeAssistant, status, sounds, library, placeSearch, log, signal,
                     clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), PreviewCurtain, ShowSetup, updater.SetAutomatic, updater.CheckNow);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }

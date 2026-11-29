@@ -25,7 +25,8 @@ internal static class SettingsCard
     public static Border Below(string glyph, string title, FrameworkElement control) =>
         Create(glyph, title, null, null, control, out _);
 
-    private static Border Create(string glyph, string title, string? description, FrameworkElement? control, FrameworkElement? below,
+    /// <summary>A card with a control on the right and more below the title, such as a panel that opens.</summary>
+    public static Border Create(string glyph, string title, string? description, FrameworkElement? control, FrameworkElement? below,
         out TextBlock descriptionBlock)
     {
         var grid = new Grid { ColumnSpacing = 16 };
@@ -45,10 +46,6 @@ internal static class SettingsCard
             Visibility = string.IsNullOrEmpty(description) ? Visibility.Collapsed : Visibility.Visible,
         };
         texts.Children.Add(descriptionBlock);
-        if (below is not null)
-        {
-            texts.Children.Add(below);
-        }
         Grid.SetColumn(texts, 1);
         grid.Children.Add(texts);
         if (control is not null)
@@ -56,6 +53,16 @@ internal static class SettingsCard
             control.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(control, 2);
             grid.Children.Add(control);
+        }
+        if (below is not null)
+        {
+            // Below the title row and across the full width, so the icon, title and control stay on one line.
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(below, 1);
+            Grid.SetColumn(below, 1);
+            Grid.SetColumnSpan(below, 2);
+            grid.Children.Add(below);
         }
         return new Border
         {

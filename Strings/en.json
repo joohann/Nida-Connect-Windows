@@ -104,6 +104,7 @@
   "place.needsPermission": "Allow location, or choose a place.",
   "place.noResults": "No places found.",
   "place.search": "Search",
+  "place.searchFailed": "The place search cannot be reached. Try again later.",
   "place.searchPlaceholder": "City or place",
   "playback.always": "Always",
   "playback.always.body": "Also at home, next to Home Assistant.",

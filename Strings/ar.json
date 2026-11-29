@@ -104,6 +104,7 @@
   "place.needsPermission": "اسمح بالموقع أو اختر مكانًا.",
   "place.noResults": "لم يُعثر على أماكن.",
   "place.search": "بحث",
+  "place.searchFailed": "تعذّر الوصول إلى البحث عن الأماكن. حاول لاحقًا.",
   "place.searchPlaceholder": "مدينة أو مكان",
   "playback.always": "دائمًا",
   "playback.always.body": "في المنزل أيضًا، إلى جانب Home Assistant.",

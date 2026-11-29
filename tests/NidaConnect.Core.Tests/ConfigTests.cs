@@ -14,5 +14,6 @@ public class ConfigTests
         Assert.Equal("nida", config.HomeAssistant.IntegrationDomain);
         Assert.Equal(15, config.Away.DistanceKm);
         Assert.Equal("https", config.Standalone.SoundLibraryUrl.Scheme);
+        Assert.Equal("https", config.Standalone.PlaceSearchUrl.Scheme);
     }
 }

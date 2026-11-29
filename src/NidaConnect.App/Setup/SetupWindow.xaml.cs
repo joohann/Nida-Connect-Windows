@@ -7,6 +7,7 @@ using NidaConnect.App.Common;
 using NidaConnect.App.Interop;
 using NidaConnect.App.Settings;
 using NidaConnect.Core.Configuration;
+using NidaConnect.Core.Diagnostics;
 using NidaConnect.Core.Domain;
 using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Localization;
@@ -53,11 +54,13 @@ public sealed partial class SetupWindow : Window
     private readonly Action _openHomeAssistant;
     private readonly StandaloneSoundLibrary _library;
     private readonly SoundPreview _preview;
+    private readonly IPlaceSearch _placeSearch;
+    private readonly ILog _log;
     private readonly string _iconPath;
     private Step _step = Step.Welcome;
     private bool _launchAtLogin = true;
     private TextBlock? _connectStatus;
-    private Button? _openLocation;
+    private PlacePicker? _place;
     private StackPanel? _times;
     private PrayerDay? _shownDay;
     private StackPanel? _voice;
@@ -65,7 +68,7 @@ public sealed partial class SetupWindow : Window
 
     internal SetupWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, PrayerClock prayerClock, TimeFormatter time, IClock clock,
-        StartupRegistration startup, Action openHomeAssistant, StandaloneSoundLibrary library, SoundPreview preview, string iconPath)
+        StartupRegistration startup, Action openHomeAssistant, StandaloneSoundLibrary library, SoundPreview preview, IPlaceSearch placeSearch, ILog log, string iconPath)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(l);
@@ -82,6 +85,8 @@ public sealed partial class SetupWindow : Window
         _openHomeAssistant = openHomeAssistant;
         _library = library;
         _preview = preview;
+        _placeSearch = placeSearch;
+        _log = log;
         _iconPath = iconPath;
         InitializeComponent();
         WindowIcon.Apply(this);
@@ -134,7 +139,7 @@ public sealed partial class SetupWindow : Window
     {
         Page.Children.Clear();
         _connectStatus = null;
-        _openLocation = null;
+        _place = null;
         _times = null;
         _shownDay = null;
         _voice = null;
@@ -163,10 +168,8 @@ public sealed partial class SetupWindow : Window
             case Step.Connect:
                 // Like the Mac: the place and the method, and here also today's times, so the choice shows at once.
                 Heading(_l.T("setup.place.title"), _l.T("setup.place.body"));
-                _openLocation = new Button { Content = _l.T("action.openLocationSettings") };
-                _openLocation.Click += async (_, _) => await Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
-                Page.Children.Add(SettingsCard.Create("\uE707", _l.T("settings.location"), null, _openLocation, out var location));
-                _connectStatus = location;
+                _place = new PlacePicker(_l, _preferences, _state, _status, _placeSearch, () => _state.Refresh(_clock.Now), _log);
+                Page.Children.Add(_place.View);
                 Page.Children.Add(StandaloneCards.Method(_l, _preferences, () => _state.Refresh(_clock.Now)));
                 _times = new StackPanel { Spacing = 2, Margin = new Thickness(0, 6, 0, 0) };
                 Page.Children.Add(SettingsCard.Below("\uE823", _l.T("setup.place.today"), _times));
@@ -268,16 +271,12 @@ public sealed partial class SetupWindow : Window
     /// <summary>The place step without Home Assistant: whether the location is allowed, and today's times.</summary>
     private void RefreshPlace()
     {
-        if (_step != Step.Connect || UsesHomeAssistant || _connectStatus is null || _openLocation is null || _times is null)
+        if (_step != Step.Connect || UsesHomeAssistant || _place is null || _times is null)
         {
             return;
         }
+        _place.Refresh();
         var status = _state.Status;
-        _connectStatus.Text = _status.Current();
-        _connectStatus.Visibility = Visibility.Visible;
-        _openLocation.Visibility = status is StandaloneStatus.LocationDenied or StandaloneStatus.NoLocation
-            ? Visibility.Visible
-            : Visibility.Collapsed;
 
         var day = status == StandaloneStatus.Ready ? _state.Day : PrayerDay.Empty;
         if (day.Equals(_shownDay))

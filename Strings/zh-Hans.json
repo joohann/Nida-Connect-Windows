@@ -104,6 +104,7 @@
   "place.needsPermission": "请允许定位，或选择地点。",
   "place.noResults": "未找到地点。",
   "place.search": "搜索",
+  "place.searchFailed": "无法连接地点搜索，请稍后再试。",
   "place.searchPlaceholder": "城市或地点",
   "playback.always": "始终",
   "playback.always.body": "在家也播放，与 Home Assistant 一起。",

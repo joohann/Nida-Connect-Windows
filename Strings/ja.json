@@ -104,6 +104,7 @@
   "place.needsPermission": "位置情報を許可するか、場所を選んでください。",
   "place.noResults": "場所が見つかりません。",
   "place.search": "検索",
+  "place.searchFailed": "場所の検索に接続できません。後でもう一度お試しください。",
   "place.searchPlaceholder": "都市または場所",
   "playback.always": "常に",
   "playback.always.body": "自宅でも、Home Assistantと一緒に。",

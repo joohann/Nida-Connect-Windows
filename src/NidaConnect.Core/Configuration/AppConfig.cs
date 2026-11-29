@@ -24,6 +24,7 @@ public sealed record HomeAssistantConfig(string IntegrationDomain, double Reconn
 /// <summary>Beyond <see cref="DistanceKm"/> from Nida's location the app uses its own times from Aladhan.</summary>
 public sealed record AwayConfig(double DistanceKm, Uri AladhanUrl);
 
-public sealed record StandaloneConfig(Uri SoundLibraryUrl);
+/// <summary>Without Home Assistant: the Nida sound library, and the place search for choosing a place by name.</summary>
+public sealed record StandaloneConfig(Uri SoundLibraryUrl, Uri PlaceSearchUrl);
 
 public sealed record UpdateConfig(string FeedUrl, string DownloadUrl, string ReleaseNotesUrl, string PublicKey, string KeyAccount, int CheckSeconds);

@@ -5,6 +5,7 @@ using Microsoft.Windows.AppNotifications;
 using NidaConnect.App.Common;
 using NidaConnect.App.Interop;
 using NidaConnect.Core.Configuration;
+using NidaConnect.Core.Diagnostics;
 using NidaConnect.Core.Domain;
 using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Labels;
@@ -39,13 +40,12 @@ public sealed partial class SettingsWindow : Window
     private ComboBox? _mode;
     private ToggleSwitch? _playSounds;
     private Button? _test;
-    private Button? _openLocation;
-    private TextBlock? _locationStatus;
+    private PlacePicker? _place;
     private StatusText? _status;
     private TextBlock? _sourceHelp;
 
     internal SettingsWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
-        HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, StandaloneSoundLibrary library, PrayerSignalTracker signal,
+        HomeAssistantConnection homeAssistant, StatusText status, SoundService sounds, StandaloneSoundLibrary library, IPlaceSearch placeSearch, ILog log, PrayerSignalTracker signal,
         IClock clock, StartupRegistration startup, Action openHomeAssistant, Action previewCurtain, Action runSetup,
         Action<bool> automaticUpdates, Action checkForUpdates)
     {
@@ -152,12 +152,11 @@ public sealed partial class SettingsWindow : Window
 
         _standalone = new StackPanel();
         _standalone.Children.Add(StandaloneCards.Method(l, preferences, () => state.Refresh(clock.Now)));
-        // Whether the location is allowed, with a way to the Windows setting when it is not; like the setup's place step.
-        _openLocation = new Button { Content = l.T("action.openLocationSettings") };
-        _openLocation.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
-        _standalone.Children.Add(SettingsCard.Create("\uE707", l.T("settings.location"), null, _openLocation, out _locationStatus));
+        // The PC's location or a place chosen by name, with the state of the times; like the Mac.
+        _place = new PlacePicker(l, preferences, state, status, placeSearch, () => state.Refresh(clock.Now), log);
+        _standalone.Children.Add(_place.View);
         var locationTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        locationTimer.Tick += (_, _) => RefreshLocation();
+        locationTimer.Tick += (_, _) => _place.Refresh();
         locationTimer.Start();
         Closed += (_, _) => locationTimer.Stop();
         // Without Home Assistant there is no Nida to take the pre-adhan from: it is set here.
@@ -235,7 +234,7 @@ public sealed partial class SettingsWindow : Window
         Set(_homeAssistantStatus, _homeAssistant.IsConfigured && _status is not null
             ? $"{_status.Connection(_homeAssistant.State)} · {_homeAssistant.Server?.Display}"
             : _l.T("connection.notConfigured"));
-        RefreshLocation();
+        _place?.Refresh();
         if (_standalone is not null)
         {
             _standalone.Visibility = settings.Source == PrayerSource.Standalone ? Visibility.Visible : Visibility.Collapsed;
@@ -251,19 +250,6 @@ public sealed partial class SettingsWindow : Window
                 _test.Visibility = standalone ? Visibility.Collapsed : Visibility.Visible;
             }
         }
-    }
-
-    /// <summary>The location card follows the times arriving and the Windows location setting.</summary>
-    private void RefreshLocation()
-    {
-        if (_status is null || _openLocation is null)
-        {
-            return;
-        }
-        Set(_locationStatus, _status.Current());
-        _openLocation.Visibility = _state.Status is StandaloneStatus.LocationDenied or StandaloneStatus.NoLocation
-            ? Visibility.Visible
-            : Visibility.Collapsed;
     }
 
     private static void Set(TextBlock? block, string text)
