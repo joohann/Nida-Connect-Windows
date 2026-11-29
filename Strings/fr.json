@@ -9,6 +9,7 @@
   "action.loginWithHA": "Se connecter avec Home Assistant",
   "action.open": "Ouvrir",
   "action.openLocationSettings": "Ouvrir les paramètres de localisation",
+  "action.play": "Écouter",
   "action.quit": "Quitter {0}",
   "action.refresh": "Actualiser",
   "action.retry": "Réessayer",

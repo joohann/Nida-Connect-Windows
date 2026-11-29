@@ -9,6 +9,7 @@
   "action.loginWithHA": "تسجيل الدخول عبر Home Assistant",
   "action.open": "فتح",
   "action.openLocationSettings": "فتح إعدادات الموقع",
+  "action.play": "تشغيل",
   "action.quit": "إنهاء {0}",
   "action.refresh": "تحديث",
   "action.retry": "إعادة المحاولة",

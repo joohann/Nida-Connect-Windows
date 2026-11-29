@@ -9,6 +9,7 @@
   "action.loginWithHA": "Home Assistantでサインイン",
   "action.open": "開く",
   "action.openLocationSettings": "位置情報の設定を開く",
+  "action.play": "再生",
   "action.quit": "{0}を終了",
   "action.refresh": "更新",
   "action.retry": "再試行",

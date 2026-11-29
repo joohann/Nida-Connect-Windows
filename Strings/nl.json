@@ -9,6 +9,7 @@
   "action.loginWithHA": "Inloggen via Home Assistant",
   "action.open": "Open",
   "action.openLocationSettings": "Locatie-instellingen openen",
+  "action.play": "Afspelen",
   "action.quit": "Stop {0}",
   "action.refresh": "Vernieuwen",
   "action.retry": "Opnieuw",

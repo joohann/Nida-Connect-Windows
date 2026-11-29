@@ -10,6 +10,7 @@ using NidaConnect.Core.HomeAssistant;
 using NidaConnect.Core.Labels;
 using NidaConnect.Core.Localization;
 using NidaConnect.Core.Sounds;
+using NidaConnect.Core.Standalone;
 using NidaConnect.Core.State;
 using NidaConnect.Core.Time;
 using Windows.Graphics;
@@ -37,6 +38,9 @@ public sealed partial class SettingsWindow : Window
     private StackPanel? _standaloneSounds;
     private ComboBox? _mode;
     private ToggleSwitch? _playSounds;
+    private Button? _test;
+    private Button? _openLocation;
+    private TextBlock? _locationStatus;
     private StatusText? _status;
     private TextBlock? _sourceHelp;
 
@@ -107,19 +111,20 @@ public sealed partial class SettingsWindow : Window
             Refresh();
         };
         _mode = mode;
-        var test = new Button { Content = l.T("action.test") };
+        var test = _test = new Button { Content = l.T("action.test") };
         test.Click += (_, _) => _ = sounds.PlayAsync(new PlannedSound(Prayer.Asr, SoundKind.PreAdhan,
             sounds.Audio.File(SoundCategory.PreAdhanJingle), sounds.Audio.Volume(SoundCategory.PreAdhanJingle)), clock.Now);
         // Without Home Assistant there is no home or away to follow: playing is simply on or off, like on the Mac.
         _playSounds = SettingsCard.Switch(library.PlaySounds, library.SetPlaySounds);
         var playbackControls = SettingsCard.Row(test, mode, _playSounds);
         Sections.Children.Add(SettingsCard.Create("", l.T("settings.playback"), null, playbackControls, out _playbackHelp));
+        var soundPreview = new SoundPreview(sounds, clock);
         _standaloneSounds = new StackPanel();
         Sections.Children.Add(_standaloneSounds);
         void ShowSounds()
         {
             _standaloneSounds.Children.Clear();
-            foreach (var card in StandaloneCards.Sounds(l, library))
+            foreach (var card in StandaloneCards.Sounds(l, library, soundPreview))
             {
                 _standaloneSounds.Children.Add(card);
             }
@@ -147,8 +152,14 @@ public sealed partial class SettingsWindow : Window
 
         _standalone = new StackPanel();
         _standalone.Children.Add(StandaloneCards.Method(l, preferences, () => state.Refresh(clock.Now)));
-        _standalone.Children.Add(SettingsCard.Create("", l.T("settings.location"),
-            preferences.Standalone.ManualPlace?.Name ?? l.T("place.automatic"), null));
+        // Whether the location is allowed, with a way to the Windows setting when it is not; like the setup's place step.
+        _openLocation = new Button { Content = l.T("action.openLocationSettings") };
+        _openLocation.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+        _standalone.Children.Add(SettingsCard.Create("\uE707", l.T("settings.location"), null, _openLocation, out _locationStatus));
+        var locationTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        locationTimer.Tick += (_, _) => RefreshLocation();
+        locationTimer.Start();
+        Closed += (_, _) => locationTimer.Stop();
         // Without Home Assistant there is no Nida to take the pre-adhan from: it is set here.
         foreach (var card in StandaloneCards.PreAdhan(l, preferences, Refresh))
         {
@@ -224,6 +235,7 @@ public sealed partial class SettingsWindow : Window
         Set(_homeAssistantStatus, _homeAssistant.IsConfigured && _status is not null
             ? $"{_status.Connection(_homeAssistant.State)} · {_homeAssistant.Server?.Display}"
             : _l.T("connection.notConfigured"));
+        RefreshLocation();
         if (_standalone is not null)
         {
             _standalone.Visibility = settings.Source == PrayerSource.Standalone ? Visibility.Visible : Visibility.Collapsed;
@@ -233,7 +245,25 @@ public sealed partial class SettingsWindow : Window
             _standaloneSounds.Visibility = standalone ? Visibility.Visible : Visibility.Collapsed;
             _mode.Visibility = standalone ? Visibility.Collapsed : Visibility.Visible;
             _playSounds.Visibility = standalone ? Visibility.Visible : Visibility.Collapsed;
+            // Without Home Assistant each sound has its own play button.
+            if (_test is not null)
+            {
+                _test.Visibility = standalone ? Visibility.Collapsed : Visibility.Visible;
+            }
         }
+    }
+
+    /// <summary>The location card follows the times arriving and the Windows location setting.</summary>
+    private void RefreshLocation()
+    {
+        if (_status is null || _openLocation is null)
+        {
+            return;
+        }
+        Set(_locationStatus, _status.Current());
+        _openLocation.Visibility = _state.Status is StandaloneStatus.LocationDenied or StandaloneStatus.NoLocation
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private static void Set(TextBlock? block, string text)

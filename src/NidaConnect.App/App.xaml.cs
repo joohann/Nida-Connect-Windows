@@ -134,7 +134,8 @@ public partial class App : Application
             if (_setupWindow is null)
             {
                 _setupWindow = new SetupWindow(config, localizer, preferences, coordinator, homeAssistant, status, prayerClock,
-                    timeFormatter, clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), library, notificationIcon);
+                    timeFormatter, clock, startup, () => ShowConnectWindow(homeAssistant, localizer, status), library,
+                    new SoundPreview(sounds, clock), notificationIcon);
                 _setupWindow.Closed += (_, _) => _setupWindow = null;
             }
             _setupWindow.ShowCentered();

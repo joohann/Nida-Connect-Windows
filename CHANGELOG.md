@@ -51,6 +51,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - Sounds without Home Assistant from the Nida sound library, like the macOS app: adhan, Fajr adhan and pre-adhan
   jingle (by default the Nida voice in the app's language) with their volumes in the settings, and the adhan's voice
   in the setup. Downloaded when chosen, kept only when the SHA-256 matches, and played offline after.
+- Each library sound has a play button that turns into stop while it plays; the sounds are listed in the order
+  they sound (pre-adhan, Fajr adhan, adhan). The location card in the settings shows the location's state, with a
+  link to the Windows location settings when it is off.
 - Prayer curtain: at the adhan a dark curtain with the prayer covers every screen (the taskbar stays), opened by
   holding Ctrl + Alt + Esc for 2 seconds or by itself after 20 minutes. Switch and test in the settings;
   `--test-curtain` shows it for 15 seconds. A preview also works while the curtain is off, as on the Mac.

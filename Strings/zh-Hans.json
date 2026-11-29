@@ -9,6 +9,7 @@
   "action.loginWithHA": "使用 Home Assistant 登录",
   "action.open": "打开",
   "action.openLocationSettings": "打开位置设置",
+  "action.play": "播放",
   "action.quit": "退出 {0}",
   "action.refresh": "刷新",
   "action.retry": "重试",

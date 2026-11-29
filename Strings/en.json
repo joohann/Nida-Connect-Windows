@@ -9,6 +9,7 @@
   "action.loginWithHA": "Sign in with Home Assistant",
   "action.open": "Open",
   "action.openLocationSettings": "Open location settings",
+  "action.play": "Play",
   "action.quit": "Quit {0}",
   "action.refresh": "Refresh",
   "action.retry": "Try again",

@@ -96,11 +96,12 @@ internal static class StandaloneCards
     /// The sounds from the Nida library, one card per sound with its choice and volume, and a line about the library
     /// with a retry when it cannot be reached. Built from what the library has loaded; build again when it changes.
     /// </summary>
-    public static IEnumerable<FrameworkElement> Sounds(ILocalizer l, StandaloneSoundLibrary library)
+    public static IEnumerable<FrameworkElement> Sounds(ILocalizer l, StandaloneSoundLibrary library, SoundPreview preview)
     {
         ArgumentNullException.ThrowIfNull(l);
         ArgumentNullException.ThrowIfNull(library);
-        foreach (var category in new[] { SoundCategory.Adhan, SoundCategory.FajrAdhan, SoundCategory.PreAdhanJingle })
+        // In the order they sound: the pre-adhan first, then the Fajr adhan, then the adhan of the other prayers.
+        foreach (var category in new[] { SoundCategory.PreAdhanJingle, SoundCategory.FajrAdhan, SoundCategory.Adhan })
         {
             var sounds = library.SoundsFor(category);
             var choices = new List<(string Id, string Label)>();
@@ -141,10 +142,14 @@ internal static class StandaloneCards
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(warning, l.T("library.downloadFailed"));
                 controls.Add(warning);
             }
+            controls.Add(Play(l, category, preview));
             controls.Add(combo);
             controls.Add(Volume(l, category, library));
-            yield return SettingsCard.Create(category == SoundCategory.PreAdhanJingle ? "\uEA8F" : "\uE767",
-                l.T($"sound.{category.Id()}"), null, SettingsCard.Row([.. controls]));
+            // The choice and its volume sit under the title: next to it they would squeeze the title.
+            var row = SettingsCard.Row([.. controls]);
+            row.Margin = new Thickness(0, 6, 0, 0);
+            yield return SettingsCard.Below(category == SoundCategory.PreAdhanJingle ? "\uEA8F" : "\uE767",
+                l.T($"sound.{category.Id()}"), row);
         }
 
         var help = new StackPanel { Spacing = 6 };
@@ -172,7 +177,7 @@ internal static class StandaloneCards
     }
 
     /// <summary>The voice of the adhan with its volume, for the setup; the Fajr adhan follows the voice.</summary>
-    public static Border Voice(ILocalizer l, StandaloneSoundLibrary library)
+    public static Border Voice(ILocalizer l, StandaloneSoundLibrary library, SoundPreview preview)
     {
         ArgumentNullException.ThrowIfNull(l);
         ArgumentNullException.ThrowIfNull(library);
@@ -201,7 +206,7 @@ internal static class StandaloneCards
         };
         // The voice, its volume and the help sit under the title: next to it they would squeeze the title.
         var below = new StackPanel { Spacing = 6, Margin = new Thickness(0, 6, 0, 0) };
-        below.Children.Add(SettingsCard.Row(combo, Volume(l, SoundCategory.Adhan, library)));
+        below.Children.Add(SettingsCard.Row(Play(l, SoundCategory.Adhan, preview), combo, Volume(l, SoundCategory.Adhan, library)));
         below.Children.Add(new TextBlock
         {
             Text = l.T("sound.voiceHelp"),
@@ -210,6 +215,26 @@ internal static class StandaloneCards
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
         });
         return SettingsCard.Below("\uE767", l.T("sound.voice"), below);
+    }
+
+    /// <summary>A round play button that turns into stop while its sound plays.</summary>
+    private static Button Play(ILocalizer l, SoundCategory category, SoundPreview preview)
+    {
+        var icon = new FontIcon { FontSize = 14 };
+        var button = new Button { Content = icon, Style = (Style)Application.Current.Resources["IconButton"] };
+        void Show()
+        {
+            var playing = preview.IsPlaying(category);
+            icon.Glyph = playing ? "\uE71A" : "\uE768";
+            var name = l.T(playing ? "action.stop" : "action.play");
+            ToolTipService.SetToolTip(button, name);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"{name}: {l.T($"sound.{category.Id()}")}");
+        }
+        Show();
+        button.Click += (_, _) => preview.Toggle(category);
+        preview.Changed += Show;
+        button.Unloaded += (_, _) => preview.Changed -= Show;
+        return button;
     }
 
     private static StackPanel Volume(ILocalizer l, SoundCategory category, StandaloneSoundLibrary library)

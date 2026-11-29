@@ -9,6 +9,7 @@
   "action.loginWithHA": "Home Assistant ile giriş yap",
   "action.open": "Aç",
   "action.openLocationSettings": "Konum ayarlarını aç",
+  "action.play": "Oynat",
   "action.quit": "{0} uygulamasından çık",
   "action.refresh": "Yenile",
   "action.retry": "Tekrar dene",

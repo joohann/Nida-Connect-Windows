@@ -52,6 +52,7 @@ public sealed partial class SetupWindow : Window
     private readonly StartupRegistration _startup;
     private readonly Action _openHomeAssistant;
     private readonly StandaloneSoundLibrary _library;
+    private readonly SoundPreview _preview;
     private readonly string _iconPath;
     private Step _step = Step.Welcome;
     private bool _launchAtLogin = true;
@@ -64,7 +65,7 @@ public sealed partial class SetupWindow : Window
 
     internal SetupWindow(AppConfig config, ILocalizer l, IPreferencesStore preferences, PrayerCoordinator state,
         HomeAssistantConnection homeAssistant, StatusText status, PrayerClock prayerClock, TimeFormatter time, IClock clock,
-        StartupRegistration startup, Action openHomeAssistant, StandaloneSoundLibrary library, string iconPath)
+        StartupRegistration startup, Action openHomeAssistant, StandaloneSoundLibrary library, SoundPreview preview, string iconPath)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(l);
@@ -80,6 +81,7 @@ public sealed partial class SetupWindow : Window
         _startup = startup;
         _openHomeAssistant = openHomeAssistant;
         _library = library;
+        _preview = preview;
         _iconPath = iconPath;
         InitializeComponent();
         WindowIcon.Apply(this);
@@ -256,7 +258,7 @@ public sealed partial class SetupWindow : Window
             return;
         }
         _voice.Children.Clear();
-        _voice.Children.Add(StandaloneCards.Voice(_l, _library));
+        _voice.Children.Add(StandaloneCards.Voice(_l, _library, _preview));
         if (_library.CatalogFailed)
         {
             _voice.Children.Add(Caption(_l.T("library.failed")));

@@ -9,6 +9,7 @@
   "action.loginWithHA": "Iniciar sesión con Home Assistant",
   "action.open": "Abrir",
   "action.openLocationSettings": "Abrir ajustes de ubicación",
+  "action.play": "Reproducir",
   "action.quit": "Salir de {0}",
   "action.refresh": "Actualizar",
   "action.retry": "Reintentar",

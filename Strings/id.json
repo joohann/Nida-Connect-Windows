@@ -9,6 +9,7 @@
   "action.loginWithHA": "Masuk dengan Home Assistant",
   "action.open": "Buka",
   "action.openLocationSettings": "Buka pengaturan lokasi",
+  "action.play": "Putar",
   "action.quit": "Keluar dari {0}",
   "action.refresh": "Segarkan",
   "action.retry": "Coba lagi",
