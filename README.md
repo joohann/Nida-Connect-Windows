@@ -1,5 +1,10 @@
 # Nida Connect for Windows
 
+> **This repository has moved to [joohann/Nida-Connect](https://github.com/joohann/Nida-Connect).**
+> From version 1.5.0 on, the Mac and Windows apps live there together, with one release for both.
+> Installed apps update there by themselves. This repository is archived and stays online, so older
+> installations still find their way to the new one.
+
 A Windows 11 tray app that shows the next Islamic prayer as Nida's mosque next to the taskbar clock, in the
 colours of the countdown, with the countdown in its tooltip and panel. Prayer times come from the [Nida](https://nida.majikan.nl) integration in Home Assistant,
 or, without Home Assistant, from the Aladhan API.
