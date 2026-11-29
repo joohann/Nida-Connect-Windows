@@ -16,6 +16,9 @@
     <!-- Unpackaged: a plain folder with an .exe, updated later by WinSparkle. -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Needed unpackaged too: without it "dotnet publish" leaves out the compiled XAML (.xbf) and resources.pri,
+         and the installed app cannot load its windows. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <SelfContained>true</SelfContained>
     <!-- Generated WinUI code is not ours to fix; keep the app buildable on every SDK update. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
